@@ -4,6 +4,12 @@ Notes, manifests, and POSIX scripts for unlocking hidden features on a stock US-
 
 This repo only contains docs, scripts, and patch manifests. No Sony firmware, shared libraries, backups, or device dumps are committed.
 
+## Disclaimer
+
+Modifying flash memory on a Sony ZV-1 is at your own risk. There is no known BootROM or fastboot recovery path. A bad write, the wrong firmware version, or losing power mid-write can permanently brick the camera.
+
+These changes are unofficial and void Sony's warranty. The 5 GHz Wi-Fi Backup values (`0x00A5000B=12`, `0x00A5000C=19`) are US (`UC2`) profiles only; cameras from other regions have different regulatory rules and NVRAM profiles. Verify your own model, region, and firmware hashes before writing anything.
+
 ## What this unlocks
 
 All of these were tested and confirmed working on a US ZV-1 running 2.01:
@@ -19,6 +25,15 @@ All of these were tested and confirmed working on a US ZV-1 running 2.01:
 9. Copyright Info (`viewUnified2.so`, Setup Page `6/6`).
 10. Silent NTSC/PAL startup (`viewUnified2.so`, 2 sites, 6 B): silences the `"Running on PAL."` and `"Running on NTSC."` boot warning while keeping `NTSC/PAL Selector` in Setup.
 
+## Compromises and known limits
+
+- Slower cold boots (`WBI1` cleared): zeroing the first 512 B of `/dev/nflasha5` slows cold boots (after a battery pull or roughly a day idle) from ~0.5–1 s to ~3–5 s. Normal power off/on within minutes to hours stays ~0.5–1 s via RAM self-refresh.
+- `/usr` disk space: the 5 FTP donor libraries use about 644 KiB of the ~9.8 MiB free on `/dev/nflasha15` (unjournaled `ext2`).
+- Display Quality (`High`): sharper live view at the cost of higher battery draw.
+- No PAL/NTSC boot reminder: silencing `0x3ddb74` and `0x3debb4` removes the `"Running on PAL."` and `"Running on NTSC."` startup warnings, so you have to track which video standard is active yourself.
+- Creative Style before rollback: switch Creative Style back to `Standard` before rolling back so the stock menu does not read an out-of-range style index.
+- Firmware updates: installing an official Sony firmware update overwrites `/usr/lib/` and removes these patches.
+
 ## Safety rules
 
 - There is no verified BootROM or fastboot recovery on the ZV-1. Run a dual-pass verified backup before writing anything to flash.
@@ -26,7 +41,6 @@ All of these were tested and confirmed working on a US ZV-1 running 2.01:
 - Never pass `status=none` to camera BusyBox `dd`.
 - Never run `ZAKE-Z`'s turnkey `en_2_unlock_ftp.py` or `en_4_restore.py` on a multi-modded camera.
 - Never flash a pre-unlock `a5.p1.img` backup back to `/dev/nflasha5` while the 5 donor `.so` files are in `/usr/lib/`.
-- WBI tradeoff: on a stock ZV-1, you have to zero the first 512 B of `/dev/nflasha5` (`WBI1` header) once so Linux loads the patched `/usr/lib/*.so` libraries. Short sleep/wake stays instant, while cold boots after a battery pull or about a day idle take ~3–5 s instead of ~0.5–1 s.
 
 ## Unlock steps (macOS arm64)
 
@@ -137,22 +151,75 @@ Both passes should print `ALL PASS (5 file(s), 65 patch site(s))`.
 
 ### 7. Rollback
 
-1. Switch Creative Style back to `Standard` in the camera menu before rolling back.
-2. In `serviceshell` → `shell` with the SD card mounted:
-   ```sh
-   /bin/busybox mount -o remount,rw /usr
-   for f in viewUnified8.so libObj.so viewUnified4.so viewUnified2.so CautionConfig.so; do /bin/busybox chmod 0755 "/usr/lib/$f"; done && sh /mnt/apply_inplace.sh /usr/lib /mnt/unlock_rollback.tsv && for f in viewUnified8.so libObj.so viewUnified4.so viewUnified2.so CautionConfig.so; do /bin/busybox chmod 0555 "/usr/lib/$f"; done
-   /bin/busybox rm /usr/lib/libInfraFtpClient.so /usr/lib/libInfraCertificate.so /usr/lib/libcurl.so.4 /usr/lib/libssh2.so.1 /usr/lib/libnss_dns.so.2
-   /bin/busybox sync && /bin/busybox mount -o remount,ro /usr && /bin/busybox sync && /bin/busybox umount /mnt
-   ```
-3. Exit to `>` and restore the 3 US stock Backup attributes:
-   ```text
-   bk w 0x00a5000b 0a
-   bk w 0x00a5000c 0a
-   bk w 0x01071c54 00
-   bk s
-   ```
-4. Reboot with `/bin/busybox reboot`.
+#### Before you start
+
+- Switch Creative Style back to `Standard` in the camera menu.
+- Optionally switch `NTSC/PAL Selector` back to `NTSC`.
+- Charge the battery fully or use AC power.
+- Copy [scripts/apply_inplace.sh](scripts/apply_inplace.sh) and [manifests/unlock_rollback.tsv](manifests/unlock_rollback.tsv) to the root of your FAT32 SD card.
+
+#### Step 1: Revert the 5 patched libraries and remove the 5 donor `.so` files
+
+Open `sudo ./scripts/open_serviceshell.sh`, type `shell`, and mount the SD card:
+
+```sh
+mount -t vfat /dev/mmca1 /mnt
+/bin/busybox mount -o remount,rw /usr && /bin/busybox grep ' /usr ' /proc/mounts
+for f in viewUnified8.so libObj.so viewUnified4.so viewUnified2.so CautionConfig.so; do /bin/busybox chmod 0755 "/usr/lib/$f"; done && sh /mnt/apply_inplace.sh /usr/lib /mnt/unlock_rollback.tsv && for f in viewUnified8.so libObj.so viewUnified4.so viewUnified2.so CautionConfig.so; do /bin/busybox chmod 0555 "/usr/lib/$f"; done
+```
+
+Confirm the script prints `ALL PASS (5 file(s), 65 patch site(s))`. Then delete the 5 donor libraries, check all 5 stock hashes, sync, and remount `/usr` read-only:
+
+```sh
+/bin/busybox rm /usr/lib/libInfraFtpClient.so /usr/lib/libInfraCertificate.so /usr/lib/libcurl.so.4 /usr/lib/libssh2.so.1 /usr/lib/libnss_dns.so.2
+/bin/busybox sha256sum /usr/lib/viewUnified8.so /usr/lib/libObj.so /usr/lib/viewUnified4.so /usr/lib/viewUnified2.so /usr/lib/CautionConfig.so
+/bin/busybox sync && /bin/busybox mount -o remount,ro /usr && /bin/busybox sync && /bin/busybox grep ' /usr ' /proc/mounts && /bin/busybox umount /mnt
+```
+
+Verify every printed SHA-256 matches the Stock column in [Reference SHA-256 hashes](#reference-sha-256-hashes).
+
+#### Step 2: Restore the 3 US stock Backup attributes
+
+Type `exit` to return to the `>` prompt, restore and save the attributes, and read them back:
+
+```text
+bk w 0x00a5000b 0a
+bk w 0x00a5000c 0a
+bk w 0x01071c54 00
+bk s
+bk r 0x00a5000b
+bk r 0x00a5000c
+bk r 0x01071c54
+bk r 0x01070316
+```
+
+Confirm the readback values are `0a`, `0a`, `00`, and `54`.
+
+#### Step 3: Reboot and verify
+
+Enter `shell` and run `/bin/busybox reboot` (or power-cycle the camera). Confirm the camera boots cleanly to the stock menus and that the unlocked items are gone.
+
+#### Step 4 (Optional): Restore `WBI1` fast cold boot (`/dev/nflasha5`)
+
+Only do this after Steps 1–3 succeed, all 5 stock hashes match, and all 5 donor `.so` files are deleted. Never restore `a5.p1.img` while any patched or donor `.so` file is still in `/usr/lib/`.
+
+Copy your backed-up `a5.p1.img` to `/mnt/zv1bak/a5.p1.img` on the FAT32 SD card. In `serviceshell` → `shell`:
+
+```sh
+mount -t vfat /dev/mmca1 /mnt
+/bin/busybox dd if=/mnt/zv1bak/a5.p1.img of=/dev/nflasha5 bs=512 count=1 && /bin/busybox sync
+/bin/busybox dd if=/dev/nflasha5 bs=512 count=1 | /bin/busybox sha256sum
+/bin/busybox dd if=/mnt/zv1bak/a5.p1.img bs=512 count=1 | /bin/busybox sha256sum
+/bin/busybox umount /mnt && /bin/busybox reboot
+```
+
+Confirm both SHA-256 outputs match before rebooting.
+
+#### What not to do
+
+- Do not run `ZAKE-Z`'s `en_4_restore.py` on a multi-modded camera.
+- Do not delete and re-copy live `/usr/lib/*.so` files; revert them in place with `apply_inplace.sh`.
+- Do not pull the battery or USB cable while writing to `/usr` or `/dev/nflasha5`.
 
 ## Reference SHA-256 hashes
 
