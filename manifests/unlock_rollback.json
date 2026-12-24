@@ -1,0 +1,380 @@
+{
+  "firmware": "29114_04.2021031701",
+  "scope": "US Sony ZV-1 (2.01): Superior Auto + ISO AUTO Min. SS + FTP + 5 GHz Wi-Fi (UC2) + 13 Creative Styles",
+  "rollback_note": "Switch Creative Style back to Standard in the camera menu before running rollback.",
+  "donors": [
+    {
+      "file": "libInfraFtpClient.so",
+      "bytes": 130988,
+      "sha256": "ffaee2b2cd4ae857690068d2a858d76d0f92614739cbb6a6e1d1f3a069a8c6a4",
+      "mode": "0555"
+    },
+    {
+      "file": "libcurl.so.4",
+      "bytes": 364820,
+      "sha256": "aaedea2eedbd600c6ba0e0df5ba288aaa241f8bf256c04035356e9f4adddf77a",
+      "mode": "0555"
+    },
+    {
+      "file": "libssh2.so.1",
+      "bytes": 114004,
+      "sha256": "fe9a7387fe87c39c371ed1137051081b1932cdf8072540e65e1cd243483fa1bd",
+      "mode": "0555"
+    },
+    {
+      "file": "libInfraCertificate.so",
+      "bytes": 12420,
+      "sha256": "f7de1cf959a8fcf5e027ad2c50863fe5cffa8198a0e567b2d4fd4e78f6b6f9a2",
+      "mode": "0555"
+    },
+    {
+      "file": "libnss_dns.so.2",
+      "bytes": 22192,
+      "sha256": "ccd39668dbe4441076bda7053dd69762a72fe26ee12746adb2e6b701177b7d1e",
+      "mode": "0555"
+    }
+  ],
+  "direction": "rollback",
+  "backup_attributes": [
+    {
+      "id": "0x00A5000B",
+      "old": "12",
+      "new": "0a",
+      "role": "Restore US stock AP Wi-Fi calibration profile (XR/84)"
+    },
+    {
+      "id": "0x00A5000C",
+      "old": "19",
+      "new": "0a",
+      "role": "Restore US stock STA Wi-Fi calibration profile (XR/84)"
+    },
+    {
+      "id": "0x01071C54",
+      "old": "01",
+      "new": "00",
+      "role": "Hide Wi-Fi Frequency Band menu switch"
+    },
+    {
+      "id": "0x01070316",
+      "expected": "54",
+      "role": "Read-only menu selector check (do not modify)"
+    }
+  ],
+  "files": [
+    {
+      "file": "CautionConfig.so",
+      "target": "/usr/lib/CautionConfig.so",
+      "variant": "rollback_ftp_menu_5ghz_creative_style",
+      "pre_sha256": "3dd48305fdf77629b9b2d54f65cbb9b39dbf7cee1444c0ee3995e5e0886f90a1",
+      "post_sha256": "5b0152c3c936a26b2638023916bc739e2ec54804240296fe8f16af36d22cd11a",
+      "patches": [
+        {
+          "offset": "0xac82c8",
+          "old": "33",
+          "new": "2e",
+          "role": "rollback: CmnViewSettingNodeCreativeStyle::_getSubNode() (0xac8258): 7 -> 13 styles"
+        },
+        {
+          "offset": "0xcafb00",
+          "old": "0b",
+          "new": "15",
+          "role": "rollback: 5 GHz Wi-Fi jump table entry for 0x01070316=0x54"
+        },
+        {
+          "offset": "0xe7b134",
+          "old": "b0b0b080",
+          "new": "b4b6fe7f",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xe7b114",
+          "old": "b0b0b080",
+          "new": "98b6fe7f",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xe7b0f4",
+          "old": "b0b0b080",
+          "new": "7cb6fe7f",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xe67004",
+          "old": "b0b0b0",
+          "new": "088497",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xe4233c",
+          "old": "c2",
+          "new": "8b",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xe42330",
+          "old": "f9",
+          "new": "01",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xe42328",
+          "old": "0e",
+          "new": "20",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xe42324",
+          "old": "f9",
+          "new": "f8",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xe4230c",
+          "old": "00",
+          "new": "02",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xe42300",
+          "old": "3ba9",
+          "new": "d8b3",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xe422f4",
+          "old": "25a9",
+          "new": "d5b3",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xcaf57b",
+          "old": "bf00bf00bf",
+          "new": "004c110300",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xcaf520",
+          "old": "024b7b4443600323836070475285300043684bb18068002806dd0328c8bf03200b601060012070470020704700bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf",
+          "new": "b0b582b000af07f10801104c054600230d487c4401f8013df5f566eb80b9fb79502b01d0562b04d1094be3586b60094b03e0094be3586b60084be3581b68ab6007f10807bd46b0bd16030701c20026000cb6040098a00100d8b1",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xcaf4a3",
+          "old": "bf",
+          "new": "00",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xcaf444",
+          "old": "024b7b444360022383607047f294300043686bb1806800280add032801d1043302200228c8bf02200b601060012070470020704700bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf",
+          "new": "b0b582b000af07f10801104c054600230d487c4401f8013df5f5d4eb80b9fb79502b01d0562b04d1094be3586b60094b03e0094be3586b60084be3581b68ab6007f10807bd46b0bd160307019e012600f8c803004c310100f489030008a1",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xcaf3c4",
+          "old": "e2e025",
+          "new": "78f102",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xcaf3c0",
+          "old": "defc25",
+          "new": "d89701",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xcaf38e",
+          "old": "7b449c4501d100f05eb80a4b7b449c4501d100f0c6b8436833b18068002803dd0b601060012070470020704700bf520026",
+          "new": "03e00b4be3586b600b4be3581b68ab6007f10807bd46b0bd00bf1603070192022600a4290500d00a030054c40300e4f201",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xcaf350",
+          "old": "024b7b444360032383607047d691300043684bb18068002806dd0328c8bf03200b6010600120704700207047d0f800c00e4b7b449c4501d1fff7eabf0c",
+          "new": "b0b582b000af07f10801144c0546002311487c4401f8013df5f54eecb8b9fb79502b08d0562b01d04c2b09d10c4be3586b600c4b08e00c4be3586b600b",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xabc0e5",
+          "old": "bf00bf",
+          "new": "2080bd",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xabc0d5",
+          "old": "bf00bf00bf00bf00bf00bf00bf00bf",
+          "new": "2805dd0b601060012080bd184680bd",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xabc0cf",
+          "old": "bf00bf00bf",
+          "new": "af33b18068",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        },
+        {
+          "offset": "0xabc0ca",
+          "old": "f3f157b9",
+          "new": "436880b5",
+          "role": "rollback: Unified FTP menu; remove duplicate auto transfer and keep owned lists"
+        }
+      ]
+    },
+    {
+      "file": "viewUnified2.so",
+      "target": "/usr/lib/viewUnified2.so",
+      "variant": "rollback_ftp_icon_minss_creative_style",
+      "pre_sha256": "5b99250d6b30cc09ee77acea7299daa0787b85786210d8d885e379281c29d84f",
+      "post_sha256": "6df626f5ea17970ddd48aeca52eeb924d119b22b8ed491ee643c907b033a840e",
+      "patches": [
+        {
+          "offset": "0x2f2a2c",
+          "old": "06",
+          "new": "05",
+          "role": "rollback: Min. SS ctor@0x2f2a2c count 5 -> 6 (write last)"
+        },
+        {
+          "offset": "0x2f2fdc",
+          "old": "607e",
+          "new": "58d8",
+          "role": "rollback: Min. SS literal pool ptr 0x00b90294 -> 0x00b8a89c"
+        },
+        {
+          "offset": "0x16c3e5",
+          "old": "63",
+          "new": "b9",
+          "role": "rollback: Min. SS slot 5: FaceDetectionInMulti"
+        },
+        {
+          "offset": "0x16c29d",
+          "old": "0b04",
+          "new": "5101",
+          "role": "rollback: Min. SS slot 4: MeteringMode"
+        },
+        {
+          "offset": "0x16c0ed",
+          "old": "e9",
+          "new": "ee",
+          "role": "rollback: Min. SS slot 0: ExposureCompensation"
+        },
+        {
+          "offset": "0x16b6fd",
+          "old": "9903",
+          "new": "d306",
+          "role": "rollback: Min. SS slot 3: NDFilter"
+        },
+        {
+          "offset": "0x16b46d",
+          "old": "0606",
+          "new": "c802",
+          "role": "rollback: Min. SS slot 2: ISO_Auto_Min_Shutter_Speed_Menu"
+        },
+        {
+          "offset": "0x16b2b5",
+          "old": "9c06",
+          "new": "1303",
+          "role": "rollback: Min. SS slot 1: ISOSensitivity"
+        },
+        {
+          "offset": "0x865f8a",
+          "old": "032000bf",
+          "new": "71f551f9",
+          "role": "rollback: ViewCreativeStyle (0x865f8a): movs r0, #3; nop for 13 Creative Styles"
+        },
+        {
+          "offset": "0x791a84",
+          "old": "07",
+          "new": "03",
+          "role": "rollback: Known working FTP restoration"
+        }
+      ]
+    },
+    {
+      "file": "viewUnified4.so",
+      "target": "/usr/lib/viewUnified4.so",
+      "variant": "rollback_bounded_input_native",
+      "pre_sha256": "52486f978642050ca1d91ec31d622243afcd1b9d0c9ff929e878d29f4228d4be",
+      "post_sha256": "acec670d203e7d847514493becc727714af65477e61897d224d0d4c394eaa4fb",
+      "patches": [
+        {
+          "offset": "0x1a2e24",
+          "old": "02207047",
+          "new": "044b054a",
+          "role": "rollback: Enable the native access-point DNS display, editing, save and navigation branches"
+        },
+        {
+          "offset": "0x2da560",
+          "old": "b0ac3f80",
+          "new": "0b849780",
+          "role": "rollback: Correct compact unwind for fixed scratch frame"
+        },
+        {
+          "offset": "0x228514",
+          "old": "2de9f041c0b005462d4946f6e0ee48f6f2ef0446002800f05080d5f85063022e32d0032e30d0b31e042b24d9122e22d0152e20d0f31f082b10d8204645f694ee014606f15c0045f68cea204645f68cee0146073e20a353f8260012e01a4f112e01d11a4f08e0132e01d1194f04e0142e02d1184f00e0134f204645f676ee0146384645f650ee18e0204645f66eee064669464022002341f8043b013afbd146b16946ff2216f8013b01f8013b0bb1013af8d10448694645f636ee40b0bde8f081b8eeb20323190701ee130701521c0701cf1c0701d51c0701391907013a1907013b1907013e1c07013f1c0701401c0701411c0701421c0701431c070100bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf00bf",
+          "new": "b0b500af5a49054646f6e0ee48f6f2ef0446002800f0ab80d5f850339a1e042a40f29880072b0bd145f69eee0146632045f696ea204645f698ee01464d4892e0082b0bd145f690ee0146642045f688ea204645f68aee0146474884e0092b0bd145f682ee0146652045f67aea204645f67cee0146414876e00a2b0bd145f674ee0146662045f66cea204645f66eee01463b4868e00b2b0bd145f666ee0146672045f65eea204645f660ee014635485ae00c2b0bd145f658ee0146682045f650ea204645f652ee01462f484ce00d2b0bd145f64aee0146692045f642ea204645f644ee014629483ee00e2b0bd145f63cee01466a2045f634ea204645f636ee0146234830e00f2b0bd145f62eee01466b2045f626ea204645f628ee01461d4822e0112b04d145f620ee01461b481be0122b0fd0132b04d145f618ee0146174812e0142b04d145f610ee014615480be0152b05d1204645f608ee0146124803e045f604ee01461048bde8b04045f6dbbdb0bdb8eeb203391907013a1907013b1907013e1c07013f1c0701401c0701411c0701421c0701431c0701521c0701cf1c0701d51c070123190701ee130701",
+          "role": "rollback: Bounded host and port commit; preserve other native cases"
+        }
+      ]
+    },
+    {
+      "file": "libObj.so",
+      "target": "/usr/lib/libObj.so",
+      "variant": "rollback_auto_obj_native",
+      "pre_sha256": "6f054bbb183667b462ad544aa16cd01436dbaf804b174f40d24c00cf87f86f11",
+      "post_sha256": "49fd771830f5efc27d79ebef965eeadf68dad6fcae4b22710ed7b4af1350068d",
+      "patches": [
+        {
+          "offset": "0x12fcb50",
+          "old": "0b849780",
+          "new": "146bf17f",
+          "role": "rollback: Known working FTP restoration"
+        },
+        {
+          "offset": "0x304464",
+          "old": "f8f710fc002871d1002c6ed13026",
+          "new": "712031214ff42472302609f099fd",
+          "role": "rollback: Known working FTP restoration"
+        },
+        {
+          "offset": "0x304460",
+          "old": "00bf58",
+          "new": "75d123",
+          "role": "rollback: Known working FTP restoration"
+        },
+        {
+          "offset": "0x2fcc8c",
+          "old": "0446b0f5805f29d3e56c3db3eb6a2bb1ab6a5bb9e06c0368db689847ab6aebb9284603689b689847002819d1656dadb1eb6a3bb1ab6a0bb12b6c6bb928460368db689847ab6a4bb92b6c3bb9284603689b689847002803d10020b0bd0120b0bd0546606d20b1c36a13b10368db689847e06c20b1c36a13b10368db6898472846b0bd",
+          "new": "6d4885b000af78440e466c4dccf634ffccf62bff012c7d4402dc694878447ae07668132267483146784411f6faea002876d0654831461222784411f6f2ea002870d0624831461322784411f6eaea00286ad05f4831461322784411f6e2ea002864d05c4831461122784411f6daea00285ed0594831461422784411f6d2ea002858d0",
+          "role": "rollback: Known working FTP restoration"
+        },
+        {
+          "offset": "0x2fcc8a",
+          "old": "6f",
+          "new": "04",
+          "role": "rollback: Known working FTP restoration"
+        },
+        {
+          "offset": "0x2fcc88",
+          "old": "b0",
+          "new": "f0",
+          "role": "rollback: Known working FTP restoration"
+        }
+      ]
+    },
+    {
+      "file": "viewUnified8.so",
+      "target": "/usr/lib/viewUnified8.so",
+      "variant": "rollback_superior_auto",
+      "pre_sha256": "94d278be3a343fa825746cbfc2365ab62e658b17b7fb50bb6c2556460d53edf3",
+      "post_sha256": "16d442c1d5eb1e27b4621d10cacbe8115c8e49f348e11073c5c3a502614b4128",
+      "patches": [
+        {
+          "offset": "0x352d8",
+          "old": "01207047",
+          "new": "fff7c9bf",
+          "role": "rollback: Superior Auto coexistence"
+        }
+      ]
+    }
+  ]
+}

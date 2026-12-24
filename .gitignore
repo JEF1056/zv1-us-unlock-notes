@@ -10,3 +10,5 @@ assets/
 *.bin
 *.so
 *.exe
+docs/PLAN.md
+*PLAN*.md

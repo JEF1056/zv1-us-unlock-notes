@@ -1,0 +1,89 @@
+# US Sony ZV-1 (Firmware 2.01) — Verified Findings
+
+Read-only probe results, shell notes, and hardware-verified offsets captured on a stock US-model Sony ZV-1 running firmware 2.01 (`29114_04.2021031701`). Device-unique partition and `Backup.bin` hashes are intentionally omitted.
+
+## System & Environment
+
+- **Model / Region:** Sony ZV-1 (US)
+- **Firmware:** 2.01 (`29114_04.2021031701`)
+- **Kernel:** `Linux (none) 3.0.27_nl-rt106+ #1 SMP PREEMPT RT Wed Mar 17 04:03:59 JST 2021 armv7l GNU/Linux`
+- **BusyBox:** `v1.29.3 (2018-12-07 16:14:33 JST)`
+- **Partitions:** `/usr` on `/dev/nflasha15` (`ext2`, unjournaled, ro by default, ~9.8 MiB free); WBI snapshot on `/dev/nflasha5` (60 MiB, `WBI1` magic).
+
+## macOS & Camera Shell Notes
+
+- **USB permissions on macOS arm64:** Run `sudo scripts/open_serviceshell.sh` so `libusb` can detach `IOUSBMassStorageDriver`. If you get `USBTimeoutError [Errno 60]`, power-cycle the camera and wait ~3 s for `USB Mode Mass Storage` (removing the SD card avoids macOS Spotlight contention when SD access isn't needed).
+- **SD card in service mode:** Entering service mode from USB Mass Storage unmounts the SD card. Its partition device node is `/dev/mmca1`.
+- **SD card filesystem:** The kernel has built-in `vfat` (no in-kernel `exfat`). Use an 8–32 GB FAT32 card and mount with:
+  ```sh
+  mount -t vfat /dev/mmca1 /mnt
+  ```
+- **BusyBox applets:**
+  - Present: `ash`, `basename`, `cat`, `chmod`, `cmp`, `cp`, `cut`, `dd`, `echo`, `fsync`, `grep`, `ls`, `md5sum`, `mkdir`, `mount`, `mv`, `rm`, `sed`, `sh`, `sha256sum`, `sync`, `umount`, `uname`, `wc`, `xxd`.
+  - Absent: `df`, `awk`, `od`, `which`, `tee`, and `command -v`.
+  - `xxd -p` pads output with trailing spaces in BusyBox `v1.29.3` (always trim/loop rather than comparing quoted output directly).
+
+## US Backup Attributes & Wi-Fi Calibration Profiles
+
+| Attribute | US Stock | Unlocked (`UC2`) | Notes |
+|---|---|---|---|
+| `0x01070316` | `54` | `54` (read-only) | Menu selector byte (same `0x54` as CN ZV-1 2.01) |
+| `0x00A5000B` | `0a` (`XR/84`) | `12` (`XR/139`) | AP Wi-Fi calibration profile (`88600 UC2`) |
+| `0x00A5000C` | `0a` (`XR/84`) | `19` (`XR/146`) | STA Wi-Fi calibration profile (`88600 UC2`) |
+| `0x01071C54` | `00` | `01` | Wi-Fi Frequency Band menu switch |
+| `0x010708BF` | `03` | `03` (unchanged) | Baseline recorded |
+| `0x01070A5E` | `06` | `06` (unchanged) | Baseline recorded |
+
+Offline scan of the full-NAND backup (`all.p1.img`) confirmed all 26 `XR` NVRAM profiles (`XR/75..89` and `XR/137..147`) are present onboard, including `XR/84`, `XR/139`, and `XR/146`.
+
+## Library Fingerprints (Stock 2.01 → Stacked Unlock)
+
+| Path | Size (B) | Stock SHA-256 | Unlocked SHA-256 | Changes |
+|---|---:|---|---|---|
+| `/usr/lib/viewUnified8.so` | 274,480 | `16d442c1d5eb1e27b4621d10cacbe8115c8e49f348e11073c5c3a502614b4128` | `94d278be3a343fa825746cbfc2365ab62e658b17b7fb50bb6c2556460d53edf3` | Superior Auto (1 site, 4 B) |
+| `/usr/lib/libObj.so` | 21,337,808 | `49fd771830f5efc27d79ebef965eeadf68dad6fcae4b22710ed7b4af1350068d` | `6f054bbb183667b462ad544aa16cd01436dbaf804b174f40d24c00cf87f86f11` | FTP (6 sites, 153 B) |
+| `/usr/lib/viewUnified4.so` | 3,200,544 | `acec670d203e7d847514493becc727714af65477e61897d224d0d4c394eaa4fb` | `52486f978642050ca1d91ec31d622243afcd1b9d0c9ff929e878d29f4228d4be` | FTP + DNS UI (3 sites, 436 B) |
+| `/usr/lib/viewUnified2.so` | 13,572,428 | `6df626f5ea17970ddd48aeca52eeb924d119b22b8ed491ee643c907b033a840e` | `5b99250d6b30cc09ee77acea7299daa0787b85786210d8d885e379281c29d84f` | FTP icon + Min. SS + Creative Style (10 sites, 18 B) |
+| `/usr/lib/CautionConfig.so` | 16,453,532 | `5b0152c3c936a26b2638023916bc739e2ec54804240296fe8f16af36d22cd11a` | `3dd48305fdf77629b9b2d54f65cbb9b39dbf7cee1444c0ee3995e5e0886f90a1` | FTP menu + 5 GHz + Creative Style (25 sites, 359 B) |
+
+## Donor Libraries (`0555` on `/usr/lib/`)
+
+| File | Size (B) | Source Firmware | SHA-256 |
+|---|---:|---|---|
+| `libInfraFtpClient.so` | 130,988 | a7 III 4.01 (patched via `catalog.json` plan) | `ffaee2b2cd4ae857690068d2a858d76d0f92614739cbb6a6e1d1f3a069a8c6a4` |
+| `libInfraCertificate.so` | 12,420 | a7C 2.00 | `f7de1cf959a8fcf5e027ad2c50863fe5cffa8198a0e567b2d4fd4e78f6b6f9a2` |
+| `libcurl.so.4` | 364,820 | a7C 2.00 | `aaedea2eedbd600c6ba0e0df5ba288aaa241f8bf256c04035356e9f4adddf77a` |
+| `libssh2.so.1` | 114,004 | a7C 2.00 | `fe9a7387fe87c39c371ed1137051081b1932cdf8072540e65e1cd243483fa1bd` |
+| `libnss_dns.so.2` | 22,192 | a7C 2.00 (`nflasha7`) | `ccd39668dbe4441076bda7053dd69762a72fe26ee12746adb2e6b701177b7d1e` |
+
+Note: Sony's `Update_ILCE7CV200.exe` returned a re-wrapped outer installer SHA-256 (`a4000cee…`) instead of `801af0fa…`, but its internal `Sony a7C (ILCE-7C) 2.00` firmware image and all 4 extracted `.so` files matched `firmware_sources.json` and `catalog.json` bit-for-bit.
+
+## Derived Offsets
+
+### ISO AUTO Min. SS (`viewUnified2.so`, 8 sites / 13 B)
+
+Retargets exposure menu constructor `ctor@0x2f2a2c` (`cnt=5 → 6`) from `0x00b90294` to the borrowed 6-slot relocation array at `0x00b8a89c..0x00b8a8b0` (exact match to published `47cea9e2da31dfce7a2e0955f2dc8725df77f47f348829692f319659aea98d73`; `6f7c719f8d3828c690843c326b564fbd33f8c95e4f624421f59f61989c54b82f` with FTP icon byte `0x791a84: 03 → 07`):
+
+| Offset | Len | Old | New | Role |
+|---|---:|---|---|---|
+| `0x16b2b5` | 2 | `1303` | `9c06` | slot 1: `ISOSensitivity` |
+| `0x16b46d` | 2 | `c802` | `0606` | slot 2: `ISO_Auto_Min_Shutter_Speed_Menu` |
+| `0x16b6fd` | 2 | `d306` | `9903` | slot 3: `NDFilter` |
+| `0x16c0ed` | 1 | `ee` | `e9` | slot 0: `ExposureCompensation` |
+| `0x16c29d` | 2 | `5101` | `0b04` | slot 4: `MeteringMode` |
+| `0x16c3e5` | 1 | `b9` | `63` | slot 5: `FaceDetectionInMulti` |
+| `0x2f2fdc` | 2 | `58d8` | `607e` | literal pool ptr `0x00b90294 → 0x00b8a89c` |
+| `0x2f2a2c` | 1 | `05` | `06` | `movs r2, #5 → #6` (write last; rollback first) |
+
+### 13 BIONZ X Creative Styles (Two Gates Required)
+
+1. **`CautionConfig.so` `0xac82c8` (`2e → 33`):** `CmnViewSettingNodeCreativeStyle::_getSubNode()` (`0xac8258`) `tbb` jump-table entry for `0x01070316=0x54`, switching from `Type05` (7 styles) to `Type06` (13 styles).
+2. **`viewUnified2.so` `0x865f8a` (`71f551f9 → 032000bf`):** `ViewCreativeStyle` filters the visible list using the return value of `bl 0x5d7230`; replacing it with `movs r0, #3; nop` enables all 13 styles (`0..12`: Standard, Vivid, Neutral, Clear, Deep, Light, Portrait, Landscape, Sunset, NightScene, Autumnleaves, B/W, Sepia).
+
+## WBI (`/dev/nflasha5`) Behavior & Tradeoff
+
+On a stock ZV-1, `/dev/nflasha5` holds a `WBI1` warm-boot RAM snapshot that restores Sony's factory-booted `im.elf` on both battery pulls and `/bin/busybox reboot`, hiding `/usr/lib/*.so` patches. Zeroing **only the first 512 bytes** of `/dev/nflasha5` (`8d2eb8edf9c5398fcd44cc5a68cbdb17ee9501aaedc252dd3b13964ba4985529` → `076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560`) forces a real Linux cold boot so all patched libraries load.
+
+- Short power off/on (minutes to hours, RAM self-refresh) remains instant (~0.5–1 s).
+- Cold boot after a battery pull or ~1+ day idle slows from ~0.5–1 s to ~3–5 s.
+- No flash wear or runtime side effects; daily use does not rebuild `WBI1`.
