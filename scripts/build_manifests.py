@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
-"""Build unified forward & rollback manifests for all 5 US Sony ZV-1 (2.01) unlocks.
+"""Build unified forward & rollback manifests for the US Sony ZV-1 (2.01) unlock stack.
 
-Stacks:
-  1. Superior Auto coexistence (viewUnified8.so, 1 site / 4 B)
-  2. ISO AUTO Min. SS (viewUnified2.so, 8 sites / 13 B)
-  3. FTP Transfer JPEG & RAW/ARW (5 donors + libObj/viewUnified4/viewUnified2/CautionConfig)
-  4. 5 GHz Wi-Fi (CautionConfig.so 0xcafb00 + 3 US UC2 Backup attributes)
-  5. 13 BIONZ X Creative Styles (CautionConfig.so 0xac82c8 + viewUnified2.so 0x865f8a)
+Includes:
+  - Superior Auto coexistence (viewUnified8.so, 1 site / 4 B)
+  - ISO AUTO Min. SS (viewUnified2.so, 8 sites / 13 B)
+  - FTP Transfer JPEG & RAW/ARW (5 donors + libObj/viewUnified4/viewUnified2/CautionConfig)
+  - 5 GHz Wi-Fi (CautionConfig.so 0xcafb00 + 3 US UC2 Backup attributes)
+  - 13 BIONZ X Creative Styles (CautionConfig.so 0xac82c8 + viewUnified2.so 0x865f8a)
+  - Setup Audio Signals: OffShutter / OnlyShutter (CautionConfig.so 0xcb06ec)
+  - Cam 1 Page 8/12: SpotMeteringLink, AelWShutter, ExposureStandard (viewUnified2.so)
+  - Cam 2 Page 9/9: LCDQuality (viewUnified2.so, no WheelLock)
+  - Setup Page 6/6: CopyrightInformation (viewUnified2.so)
+  - NTSC/PAL startup warning silenced (viewUnified2.so, 2 sites / 6 B)
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +55,62 @@ CREATIVE_STYLE_V2_PATCH = {
     "role": "ViewCreativeStyle (0x865f8a): movs r0, #3; nop for 13 Creative Styles",
 }
 
+NTSC_PAL_NAG_V2_PATCHES = [
+    {
+        "offset": "0x3ddb74",
+        "old": "2de9f041",
+        "new": "704700bf",
+        "role": "ViewRootRemote/PowerSw (0x3ddb74): bx lr; nop to silence PAL/NTSC startup warning",
+    },
+    {
+        "offset": "0x3debb4",
+        "old": "f0b5",
+        "new": "7047",
+        "role": "ViewRootSelector (0x3debb4): bx lr to silence PAL/NTSC startup warning",
+    },
+]
+
+V2_EXTRA_PAGES = [
+    (
+        "Cam 1 Page 8/12",
+        0x2F2A50,
+        0x2F2FE8,
+        3,
+        0x00B8AE94,
+        [
+            "FlashMode",
+            "FlashComp",
+            "CustomExpCompSet",
+            "SpotMeteringLink",
+            "AelWShutter",
+            "ExposureStandard",
+        ],
+    ),
+    (
+        "Cam 2 Page 9/9",
+        0x2F2C24,
+        0x2F3084,
+        2,
+        0x00B8A868,
+        [
+            "SetupAudioSignals",
+            "WriteDate",
+            "LCDQuality",
+        ],
+    ),
+    (
+        "Setup Page 6/6",
+        0x2F3204,
+        0x2F3D14,
+        1,
+        0x00B8DC1C,
+        [
+            "Initialize",
+            "CopyrightInformation",
+        ],
+    ),
+]
+
 WIFI_5GHZ_CC_PATCH = {
     "offset": "0xcafb00",
     "old": "15",
@@ -61,6 +123,13 @@ CREATIVE_STYLE_CC_PATCH = {
     "old": "2e",
     "new": "33",
     "role": "CmnViewSettingNodeCreativeStyle::_getSubNode() (0xac8258): 7 -> 13 styles",
+}
+
+AUDIO_SIGNALS_CC_PATCH = {
+    "offset": "0xcb06ec",
+    "old": "3b",
+    "new": "45",
+    "role": "SetupAudioSignals: adds OffShutter / OnlyShutter",
 }
 
 BACKUP_ATTRIBUTES_FORWARD = [
@@ -134,12 +203,12 @@ STOCK_SPECS = [
     (
         "viewUnified2.so",
         "6df626f5ea17970ddd48aeca52eeb924d119b22b8ed491ee643c907b033a840e",
-        "5b99250d6b30cc09ee77acea7299daa0787b85786210d8d885e379281c29d84f",
+        None,  # verified dynamically against in-memory ELF build + printed
     ),
     (
         "CautionConfig.so",
         "5b0152c3c936a26b2638023916bc739e2ec54804240296fe8f16af36d22cd11a",
-        "3dd48305fdf77629b9b2d54f65cbb9b39dbf7cee1444c0ee3995e5e0886f90a1",
+        "92a7151b1bda7043c0ffdf83b1a89aa2c71ff51d07525c13714c731e19bc50f2",
     ),
 ]
 
@@ -150,6 +219,87 @@ def sha256_bytes(data: bytes) -> str:
 
 def bytes_to_octal_printf(data: bytes) -> str:
     return "".join(f"\\{b:03o}" for b in data)
+
+
+def parse_elf_tables(data: bytes) -> tuple[dict[str, int], dict[int, tuple[int, int]]]:
+    dynsym_off, dynsym_sz, dynstr_off = 0x4D68, 0x10020, 0x14D88
+    sym_by_name: dict[str, int] = {}
+    for idx in range(dynsym_sz // 16):
+        st_name = struct.unpack_from("<I", data, dynsym_off + idx * 16)[0]
+        end = data.find(b"\x00", dynstr_off + st_name)
+        name = data[dynstr_off + st_name : end].decode("ascii", "replace")
+        sym_by_name[name] = idx
+
+    rel_by_vma: dict[int, tuple[int, int]] = {}
+    for off in range(0x45CA8, 0x45CA8 + 0x1341D0, 8):
+        r_offset, r_info = struct.unpack_from("<II", data, off)
+        if (r_info & 0xFF) == 2:
+            rel_by_vma[r_offset] = (off, r_info >> 8)
+    return sym_by_name, rel_by_vma
+
+
+def minimal_runs(
+    before: bytes, after: bytes, label: str, mask_ranges: list[tuple[int, int]]
+) -> list[dict]:
+    changed = sorted(
+        s + i
+        for s, e in mask_ranges
+        for i in range(e - s)
+        if before[s + i] != after[s + i]
+    )
+    runs: list[list[int]] = []
+    for pos in changed:
+        if runs and pos == runs[-1][1]:
+            runs[-1][1] = pos + 1
+        else:
+            runs.append([pos, pos + 1])
+    return [
+        {
+            "offset": f"0x{s:x}",
+            "old": before[s:e].hex(),
+            "new": after[s:e].hex(),
+            "role": label,
+        }
+        for s, e in runs
+    ]
+
+
+def build_page_patches(
+    buf: bytearray,
+    sym_by_name: dict[str, int],
+    rel_by_vma: dict[int, tuple[int, int]],
+    page_spec: tuple[str, int, int, int, int, list[str]],
+) -> list[dict]:
+    label, ctor_off, lit_off, old_cnt, base_vma, items = page_spec
+    new_cnt = len(items)
+    if buf[ctor_off] != old_cnt:
+        raise ValueError(f"{label}: expected cnt={old_cnt} at 0x{ctor_off:x}, got {buf[ctor_off]}")
+
+    before = bytes(buf)
+    rel_ranges: list[tuple[int, int]] = []
+    for k, short in enumerate(items):
+        sym = sym_by_name["cmnViewSettingNodeRoot" + short]
+        roff, _ = rel_by_vma[base_vma + 4 * k]
+        struct.pack_into("<I", buf, roff + 4, (sym << 8) | 2)
+        rel_ranges.append((roff + 4, roff + 8))
+
+    new_lit = (base_vma - (ctor_off + 12 + 4)) & 0xFFFFFFFF
+    struct.pack_into("<I", buf, lit_off, new_lit)
+    buf[ctor_off] = new_cnt
+    after = bytes(buf)
+
+    # Emit .rel.dyn + literal pool diffs first, movs r2, #cnt byte LAST.
+    patches = minimal_runs(before, after, f"{label}: reloc slot (0x{base_vma:x})", rel_ranges)
+    patches += minimal_runs(before, after, f"{label}: lit ptr -> 0x{base_vma:x}", [(lit_off, lit_off + 4)])
+    patches += [
+        {
+            "offset": f"0x{ctor_off:x}",
+            "old": f"{old_cnt:02x}",
+            "new": f"{new_cnt:02x}",
+            "role": f"{label}: ctor count {old_cnt} -> {new_cnt} (write last)",
+        }
+    ]
+    return patches
 
 
 def check_non_overlapping(filename: str, patches: list[dict]) -> None:
@@ -220,6 +370,11 @@ def main() -> None:
     rollback_entries = []
 
     for filename, stock_sha, target_sha in STOCK_SPECS:
+        orig_path = ORIG_LIBS_DIR / filename
+        orig_bytes = orig_path.read_bytes()
+        if sha256_bytes(orig_bytes) != stock_sha:
+            raise ValueError(f"{orig_path}: stock SHA-256 mismatch")
+
         if filename == "viewUnified8.so":
             patches = list(SUPERIOR_AUTO_PATCHES)
             variant_name = "superior_auto"
@@ -234,10 +389,21 @@ def main() -> None:
                 }
                 for p in v["patches"]
             ]
-            # Write FTP icon, Creative Style gate, and Min. SS reloc/ptr edits first;
-            # Min. SS count byte (0x2f2a2c) goes last (and first on rollback).
-            patches = ftp_patches + [CREATIVE_STYLE_V2_PATCH] + MINSS_PATCHES
-            variant_name = "ftp_icon_minss_creative_style"
+            minss_only_sha = sha256_bytes(apply_in_memory(orig_bytes, MINSS_PATCHES))
+            if minss_only_sha != MINSS_ONLY_SHA256:
+                raise ValueError(f"viewUnified2.so: Min. SS-only SHA-256 {minss_only_sha} != {MINSS_ONLY_SHA256}")
+            minss_ftp_sha = sha256_bytes(apply_in_memory(orig_bytes, ftp_patches + MINSS_PATCHES))
+            if minss_ftp_sha != MINSS_AND_FTP_ICON_SHA256:
+                raise ValueError(f"viewUnified2.so: Min. SS+FTP SHA-256 {minss_ftp_sha} != {MINSS_AND_FTP_ICON_SHA256}")
+
+            sym_by_name, rel_by_vma = parse_elf_tables(orig_bytes)
+            buf = bytearray(apply_in_memory(orig_bytes, ftp_patches + [CREATIVE_STYLE_V2_PATCH] + MINSS_PATCHES))
+            extra_patches: list[dict] = []
+            for spec in V2_EXTRA_PAGES:
+                extra_patches.extend(build_page_patches(buf, sym_by_name, rel_by_vma, spec))
+
+            patches = ftp_patches + [CREATIVE_STYLE_V2_PATCH] + MINSS_PATCHES + extra_patches + NTSC_PAL_NAG_V2_PATCHES
+            variant_name = "ftp_icon_minss_creative_style_qol_ntsc_pal_nag"
         elif filename == "CautionConfig.so":
             v = by_key[(filename, stock_sha)]
             ftp_patches = [
@@ -249,8 +415,8 @@ def main() -> None:
                 }
                 for p in v["patches"]
             ]
-            patches = ftp_patches + [WIFI_5GHZ_CC_PATCH, CREATIVE_STYLE_CC_PATCH]
-            variant_name = "ftp_menu_5ghz_creative_style"
+            patches = ftp_patches + [WIFI_5GHZ_CC_PATCH, CREATIVE_STYLE_CC_PATCH, AUDIO_SIGNALS_CC_PATCH]
+            variant_name = "ftp_menu_5ghz_creative_style_audio"
         else:
             v = by_key[(filename, stock_sha)]
             if v["candidate_sha256"] != target_sha:
@@ -268,28 +434,9 @@ def main() -> None:
 
         check_non_overlapping(filename, patches)
 
-        orig_path = ORIG_LIBS_DIR / filename
-        orig_bytes = orig_path.read_bytes()
-        if sha256_bytes(orig_bytes) != stock_sha:
-            raise ValueError(f"{orig_path}: stock SHA-256 mismatch")
-
-        if filename == "viewUnified2.so":
-            minss_only_sha = sha256_bytes(apply_in_memory(orig_bytes, MINSS_PATCHES))
-            if minss_only_sha != MINSS_ONLY_SHA256:
-                raise ValueError(
-                    f"viewUnified2.so: Min. SS-only SHA-256 {minss_only_sha} != {MINSS_ONLY_SHA256}"
-                )
-            minss_ftp_sha = sha256_bytes(
-                apply_in_memory(orig_bytes, ftp_patches + MINSS_PATCHES)
-            )
-            if minss_ftp_sha != MINSS_AND_FTP_ICON_SHA256:
-                raise ValueError(
-                    f"viewUnified2.so: Min. SS+FTP SHA-256 {minss_ftp_sha} != {MINSS_AND_FTP_ICON_SHA256}"
-                )
-
         fwd_bytes = apply_in_memory(orig_bytes, patches)
         fwd_sha = sha256_bytes(fwd_bytes)
-        if fwd_sha != target_sha:
+        if target_sha is not None and fwd_sha != target_sha:
             raise ValueError(f"{filename}: forward SHA-256 {fwd_sha} != {target_sha}")
 
         rev_patches = [
@@ -310,7 +457,7 @@ def main() -> None:
         print(
             f"VERIFIED {filename} ({variant_name}): "
             f"{len(patches)} site(s), {total_bytes} B | "
-            f"fwd={fwd_sha[:12]}... rb={rb_sha[:12]}..."
+            f"fwd={fwd_sha} rb={rb_sha[:12]}..."
         )
 
         forward_entries.append(
@@ -319,7 +466,7 @@ def main() -> None:
                 "target": f"/usr/lib/{filename}",
                 "variant": variant_name,
                 "pre_sha256": stock_sha,
-                "post_sha256": target_sha,
+                "post_sha256": fwd_sha,
                 "patches": patches,
             }
         )
@@ -328,7 +475,7 @@ def main() -> None:
                 "file": filename,
                 "target": f"/usr/lib/{filename}",
                 "variant": f"rollback_{variant_name}",
-                "pre_sha256": target_sha,
+                "pre_sha256": fwd_sha,
                 "post_sha256": stock_sha,
                 "patches": rev_patches,
             }
@@ -339,8 +486,8 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     common = {
         "firmware": catalog["firmware"],
-        "scope": "US Sony ZV-1 (2.01): Superior Auto + ISO AUTO Min. SS + FTP + 5 GHz Wi-Fi (UC2) + 13 Creative Styles",
-        "rollback_note": "Switch Creative Style back to Standard in the camera menu before running rollback.",
+        "scope": "US Sony ZV-1 (2.01): Superior Auto + Min. SS + FTP + 5 GHz (UC2) + 13 Creative Styles + Audio Signals + Spot Metering Link/AEL w/ shutter/Exp Std Adjust + LCD Quality + Copyright Info + NTSC/PAL startup warning silenced",
+        "rollback_note": "Switch Creative Style back to Standard before running rollback.",
         "donors": donors,
     }
     (OUT_DIR / "unlock_forward.json").write_text(

@@ -1,7 +1,7 @@
 {
   "firmware": "29114_04.2021031701",
-  "scope": "US Sony ZV-1 (2.01): Superior Auto + ISO AUTO Min. SS + FTP + 5 GHz Wi-Fi (UC2) + 13 Creative Styles",
-  "rollback_note": "Switch Creative Style back to Standard in the camera menu before running rollback.",
+  "scope": "US Sony ZV-1 (2.01): Superior Auto + Min. SS + FTP + 5 GHz (UC2) + 13 Creative Styles + Audio Signals + Spot Metering Link/AEL w/ shutter/Exp Std Adjust + LCD Quality + Copyright Info + NTSC/PAL startup warning silenced",
+  "rollback_note": "Switch Creative Style back to Standard before running rollback.",
   "donors": [
     {
       "file": "libInfraFtpClient.so",
@@ -64,10 +64,16 @@
     {
       "file": "CautionConfig.so",
       "target": "/usr/lib/CautionConfig.so",
-      "variant": "rollback_ftp_menu_5ghz_creative_style",
-      "pre_sha256": "3dd48305fdf77629b9b2d54f65cbb9b39dbf7cee1444c0ee3995e5e0886f90a1",
+      "variant": "rollback_ftp_menu_5ghz_creative_style_audio",
+      "pre_sha256": "92a7151b1bda7043c0ffdf83b1a89aa2c71ff51d07525c13714c731e19bc50f2",
       "post_sha256": "5b0152c3c936a26b2638023916bc739e2ec54804240296fe8f16af36d22cd11a",
       "patches": [
+        {
+          "offset": "0xcb06ec",
+          "old": "45",
+          "new": "3b",
+          "role": "rollback: SetupAudioSignals: adds OffShutter / OnlyShutter"
+        },
         {
           "offset": "0xac82c8",
           "old": "33",
@@ -223,10 +229,124 @@
     {
       "file": "viewUnified2.so",
       "target": "/usr/lib/viewUnified2.so",
-      "variant": "rollback_ftp_icon_minss_creative_style",
-      "pre_sha256": "5b99250d6b30cc09ee77acea7299daa0787b85786210d8d885e379281c29d84f",
+      "variant": "rollback_ftp_icon_minss_creative_style_qol_ntsc_pal_nag",
+      "pre_sha256": "199bb29abae62d7e8ac2827c2666b17bb5eafd7bc48184e5a355e55f3b62fecc",
       "post_sha256": "6df626f5ea17970ddd48aeca52eeb924d119b22b8ed491ee643c907b033a840e",
       "patches": [
+        {
+          "offset": "0x3debb4",
+          "old": "7047",
+          "new": "f0b5",
+          "role": "rollback: ViewRootSelector (0x3debb4): bx lr to silence PAL/NTSC startup warning"
+        },
+        {
+          "offset": "0x3ddb74",
+          "old": "704700bf",
+          "new": "2de9f041",
+          "role": "rollback: ViewRootRemote/PowerSw (0x3ddb74): bx lr; nop to silence PAL/NTSC startup warning"
+        },
+        {
+          "offset": "0x2f3204",
+          "old": "02",
+          "new": "01",
+          "role": "rollback: Setup Page 6/6: ctor count 1 -> 2 (write last)"
+        },
+        {
+          "offset": "0x2f3d14",
+          "old": "08aa",
+          "new": "ccc9",
+          "role": "rollback: Setup Page 6/6: lit ptr -> 0xb8dc1c"
+        },
+        {
+          "offset": "0x17547d",
+          "old": "9900",
+          "new": "da05",
+          "role": "rollback: Setup Page 6/6: reloc slot (0xb8dc1c)"
+        },
+        {
+          "offset": "0x16fa65",
+          "old": "c701",
+          "new": "2504",
+          "role": "rollback: Setup Page 6/6: reloc slot (0xb8dc1c)"
+        },
+        {
+          "offset": "0x2f2c24",
+          "old": "03",
+          "new": "02",
+          "role": "rollback: Cam 2 Page 9/9: ctor count 2 -> 3 (write last)"
+        },
+        {
+          "offset": "0x2f3084",
+          "old": "347c",
+          "new": "04d2",
+          "role": "rollback: Cam 2 Page 9/9: lit ptr -> 0xb8a868"
+        },
+        {
+          "offset": "0x16b285",
+          "old": "9001",
+          "new": "7305",
+          "role": "rollback: Cam 2 Page 9/9: reloc slot (0xb8a868)"
+        },
+        {
+          "offset": "0x16b00d",
+          "old": "99",
+          "new": "9c",
+          "role": "rollback: Cam 2 Page 9/9: reloc slot (0xb8a868)"
+        },
+        {
+          "offset": "0x16a125",
+          "old": "9e04",
+          "new": "c903",
+          "role": "rollback: Cam 2 Page 9/9: reloc slot (0xb8a868)"
+        },
+        {
+          "offset": "0x2f2a50",
+          "old": "06",
+          "new": "03",
+          "role": "rollback: Cam 1 Page 8/12: ctor count 3 -> 6 (write last)"
+        },
+        {
+          "offset": "0x2f2fe8",
+          "old": "348489",
+          "new": "6c1b8a",
+          "role": "rollback: Cam 1 Page 8/12: lit ptr -> 0xb8ae94"
+        },
+        {
+          "offset": "0x174ced",
+          "old": "c802",
+          "new": "a603",
+          "role": "rollback: Cam 1 Page 8/12: reloc slot (0xb8ae94)"
+        },
+        {
+          "offset": "0x1723e5",
+          "old": "1303",
+          "new": "8704",
+          "role": "rollback: Cam 1 Page 8/12: reloc slot (0xb8ae94)"
+        },
+        {
+          "offset": "0x16f845",
+          "old": "f701",
+          "new": "7202",
+          "role": "rollback: Cam 1 Page 8/12: reloc slot (0xb8ae94)"
+        },
+        {
+          "offset": "0x16f6b5",
+          "old": "6b04",
+          "new": "da00",
+          "role": "rollback: Cam 1 Page 8/12: reloc slot (0xb8ae94)"
+        },
+        {
+          "offset": "0x16f51d",
+          "old": "9a00",
+          "new": "d106",
+          "role": "rollback: Cam 1 Page 8/12: reloc slot (0xb8ae94)"
+        },
+        {
+          "offset": "0x16f375",
+          "old": "5d01",
+          "new": "fe04",
+          "role": "rollback: Cam 1 Page 8/12: reloc slot (0xb8ae94)"
+        },
         {
           "offset": "0x2f2a2c",
           "old": "06",
