@@ -9,8 +9,8 @@ REPORT="$BAK/probe_report.txt"
 HASHES="$BAK/backup_sha256.txt"
 
 echo "=== Pre-flight ==="
-if [ ! -d /mnt ]; then
-  echo "ERROR: /mnt does not exist"
+if ! busybox grep -q ' /mnt ' /proc/mounts; then
+  echo "ERROR: /mnt is not mounted"
   exit 1
 fi
 mkdir -p "$ORIG"
@@ -48,8 +48,8 @@ sha256_of() {
   echo "viewUnified8.so : 16d442c1d5eb1e27b4621d10cacbe8115c8e49f348e11073c5c3a502614b4128 (274480 B)"
   echo "viewUnified2.so : 6df626f5ea17970ddd48aeca52eeb924d119b22b8ed491ee643c907b033a840e"
   echo "CautionConfig.so: 5b0152c3c936a26b2638023916bc739e2ec54804240296fe8f16af36d22cd11a (16453532 B)"
-  echo "libObj.so       : 49fd771830f5... (check full hash against catalog.json)"
-  echo "viewUnified4.so : acec670d203e... (check full hash against catalog.json)"
+  echo "libObj.so       : 49fd771830f5efc27d79ebef965eeadf68dad6fcae4b22710ed7b4af1350068d (21337808 B)"
+  echo "viewUnified4.so : acec670d203e7d847514493becc727714af65477e61897d224d0d4c394eaa4fb (3200544 B)"
 
   echo ""
   echo "=== FTP DONOR PATHS (should all be absent) ==="
@@ -122,6 +122,8 @@ backup_pair() {
   if [ "$strict" = "strict" ] && [ "$h1" != "$h2" ]; then
     echo "ERROR: dual-pass mismatch for $dev ($h1 vs $h2)"
     exit 1
+  elif [ "$h1" != "$h2" ]; then
+    echo "WARNING: dual-pass mismatch for $dev ($h1 vs $h2)"
   fi
 }
 

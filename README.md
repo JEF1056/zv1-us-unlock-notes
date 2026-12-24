@@ -84,7 +84,11 @@ git clone --depth 1 https://github.com/ZAKE-Z/sony-zv1-ftp-unlock.git vendor/son
 1. Download the two official Sony updaters into `firmware/` (gitignored). Never run them against the ZV-1:
    - `https://di.update.sony.net/IMT/Update_ILCE7M3V401.exe` (SHA-256 `ff33440ddf27d9eb6c5869789d396dce7401e8529d84b800c8fd8dd13ef6568f`)
    - `https://di.update.sony.net/IMT/Update_ILCE7CV200.exe` (Sony sometimes re-wraps the outer installer; internal firmware ID `0x91030019` and every extracted `.so` SHA-256 are checked strictly)
-2. Extract the 5 donor `.so` libraries into `private/donors/` with `vendor/sony-zv1-ftp-unlock/scripts/extract_firmware.py` (`extract_libraries` and `apply_patches`), and verify every SHA-256 against `catalog.json` (see [docs/US_ZV1_FINDINGS.md](docs/US_ZV1_FINDINGS.md#donor-libraries-0555-in-usrlib)).
+2. Extract and hash-verify the 5 donor `.so` libraries into `private/donors/`:
+   ```sh
+   .venv/bin/python scripts/extract_donors.py
+   ```
+   This checks internal camera model ID, firmware version, and every `.so` SHA-256 against `firmware_sources.json`, so it works even if Sony re-wraps the outer a7C installer.
 3. The repo already includes `manifests/unlock_forward.{json,tsv}` and `manifests/unlock_rollback.{json,tsv}` (5 files, 65 patch sites). Run this to regenerate and verify them against your own stock backups:
    ```sh
    .venv/bin/python scripts/build_manifests.py
@@ -236,6 +240,7 @@ Confirm both SHA-256 outputs match before rebooting.
 - [docs/US_ZV1_FINDINGS.md](docs/US_ZV1_FINDINGS.md): US ZV-1 2.01 system notes, Backup attributes, derived offsets, and donor hashes
 - [scripts/open_serviceshell.sh](scripts/open_serviceshell.sh): macOS arm64 launcher for `pmca-console.py serviceshell`
 - [scripts/probe_and_backup.sh](scripts/probe_and_backup.sh): read-only flash probe and dual-pass SD backup (BusyBox-safe)
+- [scripts/extract_donors.py](scripts/extract_donors.py): extracts and SHA-256 verifies the 5 FTP donor libraries into `private/donors/`
 - [scripts/build_manifests.py](scripts/build_manifests.py): builds and checks the forward and rollback manifests against `orig_libs`
 - [scripts/apply_inplace.sh](scripts/apply_inplace.sh): POSIX `1<>` in-place patcher (ZV-1 BusyBox and macOS)
 - [manifests/unlock_forward.json](manifests/unlock_forward.json) / [manifests/unlock_rollback.json](manifests/unlock_rollback.json): forward and rollback manifests (JSON and TSV)

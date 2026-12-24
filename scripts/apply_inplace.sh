@@ -52,6 +52,22 @@ read_hex() {
 }
 
 TAB="$(printf '\t')"
+
+# Pre-flight: verify every PRE hash before writing a single byte.
+while IFS="$TAB" read -r kind file a _rest; do
+  case "$kind" in
+    PRE)
+      path="$TARGET_DIR/$file"
+      [ -f "$path" ] || { echo "ERROR: missing $path" >&2; exit 1; }
+      got="$(sha256_of "$path")"
+      if [ "$got" != "$a" ]; then
+        echo "ERROR: PRE hash mismatch on $file: got $got expected $a" >&2
+        exit 1
+      fi
+      ;;
+  esac
+done < "$MANIFEST"
+
 COUNT_PATCH=0
 COUNT_POST=0
 
