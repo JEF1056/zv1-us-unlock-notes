@@ -1,0 +1,12 @@
+.venv/
+vendor/
+firmware/
+private/
+logs/
+work/
+assets/
+.DS_Store
+*.img
+*.bin
+*.so
+*.exe
