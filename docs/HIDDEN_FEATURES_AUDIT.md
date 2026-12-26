@@ -8,7 +8,7 @@ Firmwares compared:
 
 | Body | Firmware | Model ID | `viewUnified2.so` `R_ARM_ABS32` menu roots |
 |---|---|---|---:|
-| **ZV-1** | `2.01` | local backup | 390 (170 active across stock + unlocked) |
+| **ZV-1** | `2.01` | local backup | 390 (173 active across stock + unlocked) |
 | **ZV-E10** | `2.00` | `0x01030010` | 410 |
 | **a7C** | `2.00` | `0x91030019` | 391 |
 | **a7R IVA** | `1.10` | `0x91030003` | 384 |
@@ -50,7 +50,11 @@ Method:
 | `StillPrioritySetupAFS`, `StillPrioritySetupAFC` | Added to Cam 1, P15 (`6/12`) in `manifests/unlock_forward.tsv` |
 | `AwbLockShutter`, `CustomExposureStep` | Added to Cam 1, P19 (`10/12`) in `manifests/unlock_forward.tsv` |
 | `SavingAndReadingCameraSetting` | Added to Setup, P42 (`6/6`) in `manifests/unlock_forward.tsv` |
-| `RawFileType` | Added to Cam 1, P11 (`2/12`) in `manifests/unlock_forward.tsv` (40–42 MB `.ARW` confirmed) |
+| `RawFileType` | Added to Cam 1, P11 (`2/12`) in `manifests/unlock_forward.tsv` (40–42 MB `.ARW` confirmed; 2-way `Cont. Hi` greyout added) |
+| `WriteSerialNumber` | Added to Setup, P42 (`6/6`) in `manifests/unlock_forward.tsv` |
+| `ContShootRemain` | Added to Cam 2, P26 (`5/9`) + `0x5d8394` gate in `manifests/unlock_forward.tsv` (confirmed working with Compressed RAW) |
+| `AFFrameMoveAmt` | Added to Cam 1, P19 (`10/12`) in `manifests/unlock_forward.tsv` |
+| `ShootTimingDisp` | Tested and removed (`MDT_7201_01_BLACKOUT_LESS_CONT_SHOOTING = 0`; ZV-1 is not blackout-free) |
 
 ### Hardware-inapplicable items (excluded)
 
@@ -84,20 +88,21 @@ Method:
 
 | Feature | Options | `CC` gate | Evidence & caveat |
 |---|---|---|---|
-| **`RawFileType`** (*RAW File Type*) | `Compressed`, `Uncompressed` | None | **Added** on Cam 1, P11 (`2/12`). `pvt_ActionSetStillRawCompressMode`, `pvt_SetStillFormatCmdForRawCompress`, and `stl_raw_format` match a7C. Real uncompressed `.ARW` files confirmed at 40–42 MB; remaining-shots counter reads high because `BKID_IMAGING_DATSZ_RAW_UNCOMPRESS` (`0x00050304`) is uncalibrated on ZV-1. |
+| **`RawFileType`** (*RAW File Type*) | `Compressed`, `Uncompressed` | None | **Added** on Cam 1, P11 (`2/12`). `pvt_ActionSetStillRawCompressMode`, `pvt_SetStillFormatCmdForRawCompress`, and `stl_raw_format` match a7C. Uncompressed `.ARW` files run 40–42 MB; `0x00050304=32 9a 00 00` fixes the remaining-shots counter. `Lo` works without hanging, `Mid` can freeze if held until the RTOS ring buffer fills, and `Hi` is greyed out two ways in `viewUnified2.so`. |
 | **`StillPrioritySetupAFC`** (*Priority Set in AF-C*) | `AF`, `Release`, `BalancedEmphasis` | None | **Added** on Cam 1, P15 (`6/12`). `v2` element exists; no separate `libObj`/`av-cam` symbol hit for `AFC`. |
 | **`RegisteredAfFrame`** (*AF Area Regist.*) | `On`, `Off` | None | `av-cam.bin` hit (`RegisteredAf`), no `v2` element or `libObj` hit. |
 | **`MovieAFTransitionSpeed`** (*AF Transition Speed*) | `7 (Fast)` .. `1 (Slow)` | None | `libObj` has `TRANSITION_SPEED`, but `av-cam.bin` only shows `CheckSetAfDriveSpeed` / `CheckSetMovieAfDriveSpeed` (same as a7C). May duplicate or conflict with ZV-1's 3-step `AFDriveSpeedMovie`. |
 | **`MovieAFSubjShiftSens`** (*AF Subj. Shift Sens.*) | `5 (Responsive)` .. `1 (Locked on)` | None | No `v2` element, `libObj`, or `av-cam.bin` hit; likely paired with `AFTrackingDuration` on ZV-1. |
-| **`WriteSerialNumber`** (*Write Serial Number*) | `On`, `Off` | None | `v2` element exists; `av-cam.bin` has `SerialNum` (EXIF writer). |
+| **`WriteSerialNumber`** (*Write Serial Number*) | `On`, `Off` | None | **Added** on Setup, P42 (`6/6`). `v2` element, 15 `libObj.so` symbols (`OSREC_SetSerialNumber`), and `av-cam.bin` `SerialNum` all match a7C. |
 | **`IPTCInformation`** (*IPTC Metadata*) | `Page1` | None | `libObj` has `IPTC` hits; check whether `libInfraCameraProfile.so` handles SD import on its own. |
 | **`WheelLock`** (*Dial/Wheel Lock*) | `Lock`, `UnLock` | None | `v2` element `CustomDialWheelLock` exists; previously skipped on Cam 2 P9/9. |
 | **`DialLock`** (*Dial Lock*) | `Type01`: `Lock`/`UnLock`; `Type02`: `All`/`Off` | Yes (`0xc78d80`, `Bkup_Read`) | Single rear wheel on ZV-1 makes this less useful than `WheelLock`. |
 | **`SelfTimerOnBracket`** | `Off`, `2Sec`, `5Sec`, `10Sec` | None | `v2` element exists; no `libObj`/`av-cam` hit. |
-| **`AFFrameMoveAmt`** | `_Standard`, `_Large` | None | `v2` element exists; no `libObj`/`av-cam` hit. |
+| **`AFFrameMoveAmt`** | `_Standard`, `_Large` | None | **Added** on Cam 1, P19 (`10/12`). `v2` element matches a7C. |
 | **`MovieAudioOutputTiming`** | `Live`, `LipSync` | None | `v2` element exists; no `libObj`/`av-cam` hit. |
-| **`ShootTimingDisp`** | `OnType1..6`, `Off` | Yes (`0xac6708`, `Bkup_Read`) | Menu gate exists; no `libObj`/`av-cam` hit. |
-| **`AutoBackLight`**, **`SetupMenuStart`**, **`ContShootRemain`**, **`ExposureCompSaveReset`**, **`AutoImageExtract`**, **`ShootStartDisp`** | Simple `On`/`Off` or 2–3 options | None | `CautionConfig` node tables exist, but no `CmnViewProcessDataElement*`, `libObj`, or `av-cam` hits turned up in the scan. |
+| **`ShootTimingDisp`** | `OnType1..6`, `Off` | Yes (`0xac6708`, `Bkup_Read`) | **Excluded.** Tested on hardware and removed: ZV-1 is not blackout-free (`MDT_7201_01_BLACKOUT_LESS_CONT_SHOOTING = 0`), so it still shows blackout frames. |
+| **`ContShootRemain`** | `AlwaysDisplay`, `ShootOnlyDisplay`, `NotDisplayed` | None | **Added** on Cam 2, P26 (`5/9`) with `0x5d8394` (`MDT_0091_07_CONTINUOUS_SHOOTING_REMAINING_DISPLAY`) forced to `1`. Confirmed working in `Cont. Shooting: Hi` with `RAW File Type = Compressed`. |
+| **`AutoBackLight`**, **`SetupMenuStart`**, **`ExposureCompSaveReset`**, **`AutoImageExtract`**, **`ShootStartDisp`** | Simple `On`/`Off` or 2–3 options | None | `CautionConfig` node tables exist, but no `CmnViewProcessDataElement*`, `libObj`, or `av-cam` hits turned up in the scan. |
 
 ### Tier 3: Low feasibility or low value
 
@@ -121,11 +126,11 @@ Existing ZV-1 menu pages in `viewUnified2.so` (`0x2f2800..0x2f3400`) with room f
 | **P15** (Cam 1, `6/12` AF) | `0x2f2a08` | `0x2f2fd0` | `4→6` (full) | 0 | Stock 4 + `StillPrioritySetupAFS`, `StillPrioritySetupAFC` |
 | **P16** (Cam 1, `7/12` Exposure) | `0x2f2a2c` | `0x2f2fdc` | `5→6` (full) | 0 | Stock 5 + `ISO_Auto_Min_Shutter_Speed_Menu` |
 | **P17** (Cam 1, `8/12` Flash/Exp) | `0x2f2a50` | `0x2f2fe8` | `3→6` (full) | 0 | Stock 3 + `SpotMeteringLink`, `AelWShutter`, `ExposureStandard` |
-| **P19** (Cam 1, `10/12` Soft Skin) | `0x2f2a98` | `0x2f3000` | `1→3` | 3 | `SoftSkin` + `AwbLockShutter`, `CustomExposureStep` |
+| **P19** (Cam 1, `10/12` Soft Skin) | `0x2f2a98` | `0x2f3000` | `1→4` | 2 | `SoftSkin` + `AwbLockShutter`, `CustomExposureStep`, `AFFrameMoveAmt` |
 | **P20** (Cam 1, `11/12` MF Assist) | `0x2f2abc` | `0x2f300c` | 5 | 1 | `FocusMagnifier`, `FocusMagnificationTime`, `InitRatioFocusMagnif`, `MFAssistStillAndMovie`, `PeakingSettings` |
 | **P25** (Cam 2, `4/9` Marker/Rec) | `0x2f2b70` | `0x2f3048` | 5 | 1 | `MarkerDisplay`, `MarkerSettings`, `RecLamp`, `MovieRecByShutterButton`, `LiveStreaming` |
-| **P26** (Cam 2, `5/9` Shutter) | `0x2f2b94` | `0x2f3054` | `3→4` | 2 | Stock 3 + `AntiFlickerShoot` |
+| **P26** (Cam 2, `5/9` Shutter) | `0x2f2b94` | `0x2f3054` | `3→5` | 1 | Stock 3 + `AntiFlickerShoot`, `ContShootRemain` |
 | **P27** (Cam 2, `6/9` Zoom) | `0x2f2bb8` | `0x2f3060` | 2 | 4 | `ZoomSetting`, `ZoomSpeedNF` |
 | **P30** (Cam 2, `9/9` Setup/Audio) | `0x2f2c24` | `0x2f3084` | `2→3` | 3 | Stock 2 + `LCDQuality` |
 | **P36** (Playback, Display) | `0x2f312c` | `0x2f3ccc` | 1 | 5 | `PlaybackDisplay` |
-| **P42** (Setup, `6/6` Reset) | `0x2f3204` | `0x2f3d14` | `1→3` | 3 | `Initialize` + `CopyrightInformation`, `SavingAndReadingCameraSetting` |
+| **P42** (Setup, `6/6` Reset) | `0x2f3204` | `0x2f3d14` | `1→4` | 2 | `Initialize` + `CopyrightInformation`, `SavingAndReadingCameraSetting`, `WriteSerialNumber` |

@@ -1,6 +1,6 @@
 {
   "firmware": "29114_04.2021031701",
-  "scope": "US Sony ZV-1 (2.01): Superior Auto + Min. SS + FTP + 5 GHz (UC2) + 13 Creative Styles + Audio Signals + Spot Metering Link/AEL w/ shutter/Exp Std Adjust + LCD Quality + Copyright Info + Save/Load Settings + Anti-Flicker Shoot + Priority Set AF-S/AF-C + Shutter AWB Lock + Exposure Step + RAW File Type + NTSC/PAL startup warning silenced",
+  "scope": "US Sony ZV-1 (2.01): Superior Auto + Min. SS + FTP + 5 GHz (UC2) + 13 Creative Styles + Audio Signals + Spot Metering Link/AEL w/ shutter/Exp Std Adjust + LCD Quality + Copyright Info + Save/Load Settings + Anti-Flicker Shoot + Priority Set AF-S/AF-C + Shutter AWB Lock + Exposure Step + RAW File Type (2-way Cont. Hi greyout; Mid/Lo enabled) + Write Serial Number + Cont. Shoot. Length + AF Frame Move Amt + NTSC/PAL startup warning silenced",
   "rollback_note": "Switch Creative Style back to Standard before running rollback.",
   "donors": [
     {
@@ -235,10 +235,28 @@
     {
       "file": "viewUnified2.so",
       "target": "/usr/lib/viewUnified2.so",
-      "variant": "rollback_ftp_icon_minss_creative_style_qol_ntsc_pal_nag_antiflicker_tier1_raw",
-      "pre_sha256": "36815d1ac649426a4e50aef49b14b4c0da6e44b019c2565189de35fda2bea4cd",
+      "variant": "rollback_ftp_icon_minss_creative_style_qol_ntsc_pal_nag_antiflicker_tier1_raw_extra4_rawguard",
+      "pre_sha256": "a900d06bccdb05c682c7ac28cf81e18c3496ed85260391dcd38583e77b5dcc5d",
       "post_sha256": "6df626f5ea17970ddd48aeca52eeb924d119b22b8ed491ee643c907b033a840e",
       "patches": [
+        {
+          "offset": "0x6ecaf2",
+          "old": "f1f475b8",
+          "new": "80b582b0",
+          "role": "rollback: RawFileType::isGrayedOut (0x6ecaf2): b.w 0x3ddbe0 (grey out RAW File Type when Cont. Hi)"
+        },
+        {
+          "offset": "0x6add96",
+          "old": "2ff510bf",
+          "new": "90b583b0",
+          "role": "rollback: DriveMode::isValueGrayedOut (0x6add96): b.w 0x3ddbba (grey out Cont. Hi when Uncompressed RAW)"
+        },
+        {
+          "offset": "0x3ddb78",
+          "old": "70b588b004460d4668460021a7f5c8eca3f5e6e9a9f5ccee21466a460023a7f5fce8002638b168462946acf5edf910b1acf5e6f906466846a7f5e8e8304608b070bd04290cd107b5702040f2bb21fff7d7ff012802d10120bde80e80bde8074090b583b0d0f2ddb807b50c2040f26611fff7c6ff012809d10c2040f26811fff7bfff022802d10120bde80e80bde8074080b582b00ef373bf",
+          "new": "82b0044600af90f88151002d59d107f108012e4801f8015da3f57eef07f1080101f8025d80462a48a3f576ef07f1080141f8085d394606462648a3f56eef0546fff7ceff022828d1b8f1000f39d1fb79012b0fd1002e34d1ba79012a31d1c5b93b68012b15d02368204640f69e01d3f8f0310de02bbbbb791bbb55b93b68012b07d02368204640f687610122d3f8f0319847012384f88131",
+          "role": "rollback: Two-way Cont. Hi <-> Uncompressed RAW greyout helper/trampolines (cave 0x3ddb78, 152 B)"
+        },
         {
           "offset": "0x3debb4",
           "old": "7047",
@@ -253,9 +271,9 @@
         },
         {
           "offset": "0x2f2b94",
-          "old": "04",
+          "old": "05",
           "new": "03",
-          "role": "rollback: Cam 2 Page 5/9: ctor count 3 -> 4 (write last)"
+          "role": "rollback: Cam 2 Page 5/9: ctor count 3 -> 5 (write last)"
         },
         {
           "offset": "0x2f3054",
@@ -282,16 +300,28 @@
           "role": "rollback: Cam 2 Page 5/9: reloc slot (0xb8d43c)"
         },
         {
+          "offset": "0x16cda5",
+          "old": "f602",
+          "new": "d205",
+          "role": "rollback: Cam 2 Page 5/9: reloc slot (0xb8d43c)"
+        },
+        {
           "offset": "0x2f2a98",
-          "old": "03",
+          "old": "04",
           "new": "01",
-          "role": "rollback: Cam 1 Page 10/12: ctor count 1 -> 3 (write last)"
+          "role": "rollback: Cam 1 Page 10/12: ctor count 1 -> 4 (write last)"
         },
         {
           "offset": "0x2f3000",
           "old": "e47d",
           "new": "a086",
           "role": "rollback: Cam 1 Page 10/12: lit ptr -> 0xb8a88c"
+        },
+        {
+          "offset": "0x16bf35",
+          "old": "25",
+          "new": "05",
+          "role": "rollback: Cam 1 Page 10/12: reloc slot (0xb8a88c)"
         },
         {
           "offset": "0x16bdbd",
@@ -391,9 +421,9 @@
         },
         {
           "offset": "0x2f3204",
-          "old": "03",
+          "old": "04",
           "new": "01",
-          "role": "rollback: Setup Page 6/6: ctor count 1 -> 3 (write last)"
+          "role": "rollback: Setup Page 6/6: ctor count 1 -> 4 (write last)"
         },
         {
           "offset": "0x2f3d14",
@@ -405,6 +435,12 @@
           "offset": "0x17547d",
           "old": "9900",
           "new": "da05",
+          "role": "rollback: Setup Page 6/6: reloc slot (0xb8dc1c)"
+        },
+        {
+          "offset": "0x1752c5",
+          "old": "9f05",
+          "new": "c701",
           "role": "rollback: Setup Page 6/6: reloc slot (0xb8dc1c)"
         },
         {
@@ -544,6 +580,12 @@
           "old": "9c06",
           "new": "1303",
           "role": "rollback: Min. SS slot 1: ISOSensitivity"
+        },
+        {
+          "offset": "0x5d8394",
+          "old": "01207047",
+          "new": "044b054a",
+          "role": "rollback: MDT_0091_07_CONTINUOUS_SHOOTING_REMAINING_DISPLAY (0x5d8394): movs r0, #1; bx lr"
         },
         {
           "offset": "0x865f8a",

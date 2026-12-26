@@ -12,7 +12,7 @@ These changes are unofficial and void Sony's warranty. The 5 GHz Wi-Fi Backup va
 
 ## What this unlocks
 
-Items 1–10 were tested and confirmed working on a US ZV-1 running 2.01. Items 11–15 are in the current manifests and still need full on-camera testing (except uncompressed RAW file size, which has been confirmed at 40–42 MB):
+Items 1–10 and 17 were tested on a US ZV-1 running 2.01. Items 11–16 and 18 are in the current manifests and still need full on-camera testing (for item 15, uncompressed `.ARW` size at 40–42 MB and the `Lo`/`Mid`/`Hi` burst limits have been tested on hardware):
 
 1. Superior Auto coexistence (`viewUnified8.so`, 1 site, 4 B): brings back the two-way Intelligent Auto (green) / Superior Auto (gold `iAuto+`) popup.
 2. ISO AUTO Min. SS (`viewUnified2.so`, 8 sites, 13 B): adds Min. SS (26 values up to `1/32000`) to Exposure page `7/12`.
@@ -28,7 +28,10 @@ Items 1–10 were tested and confirmed working on a US ZV-1 running 2.01. Items 
 12. Priority Set in AF-S & AF-C (`viewUnified2.so`, Camera 1 Page `6/12`): adds `Priority Set in AF-S` and `Priority Set in AF-C` (`AF` / `Release` / `Balanced Emphasis`).
 13. Shutter AWB Lock & Exposure Step (`viewUnified2.so`, Camera 1 Page `10/12`): adds `Shutter AWB Lock` (`Shut. Halfway Down` / `Cont. Shooting` / `Off`) and `Exposure Step` (`0.3 EV` / `0.5 EV`) below `Soft Skin Effect`.
 14. Save/Load Settings (`viewUnified2.so`, Setup Page `6/6`): adds `Save/Load Settings` (`SavingAndReadingCameraSetting`, backed by onboard `libInfraCameraAllSetting.so`) below `Copyright Info`.
-15. RAW File Type (`viewUnified2.so`, Camera 1 Page `2/12`, plus Backup `0x00050304=32 9a 00 00`): adds `RAW File Type` (`Compressed` / `Uncompressed`, backed by `pvt_ActionSetStillRawCompressMode` / `stl_raw_format`). Setting `0x00050304` fixes the remaining-shots counter (`BKID_IMAGING_DATSZ_RAW_UNCOMPRESS`: `0 → 39,474 KiB`, `2×` compressed `0x00050088`).
+15. RAW File Type (`viewUnified2.so`, Camera 1 Page `2/12` + 2-way `Cont. Hi` greyout, plus Backup `0x00050304=32 9a 00 00`): adds `RAW File Type` (`Compressed` / `Uncompressed`, backed by `pvt_ActionSetStillRawCompressMode` / `stl_raw_format`). Setting `0x00050304` fixes the remaining-shots counter (`BKID_IMAGING_DATSZ_RAW_UNCOMPRESS`: `0 → 39,474 KiB`, `2×` compressed `0x00050088`). A 2-way hook in `viewUnified2.so` greys out `Cont. Shooting: Hi` when `Uncompressed` is selected, and greys out `RAW File Type` when in `Cont. Shooting: Hi`. `Mid` and `Lo` stay enabled.
+16. Write Serial Number (`viewUnified2.so`, Setup Page `6/6`): adds `Write Serial Number` (`On` / `Off`, writes body serial into EXIF).
+17. Cont. Shoot. Length (`viewUnified2.so`, Camera 2 Page `5/9` + `0x5d8394`, 4 B): adds `ContShootRemain` (`AlwaysDisplay` / `ShootOnlyDisplay` / `NotDisplayed`, live burst buffer bar on HUD) and forces `MDT_0091_07_CONTINUOUS_SHOOTING_REMAINING_DISPLAY()` (`0x5d8394`: `movs r0, #1; bx lr`) to return `1`. Confirmed working in `Cont. Shooting: Hi` with `RAW File Type = Compressed`.
+18. AF Frame Move Amt (`viewUnified2.so`, Camera 1 Page `10/12`): adds `AF Frame Move Amt` (`Standard` / `Large`).
 
 ## Compromises and known limits
 
@@ -36,7 +39,8 @@ Items 1–10 were tested and confirmed working on a US ZV-1 running 2.01. Items 
 - `/usr` disk space: the 5 FTP donor libraries use about 644 KiB of the ~9.8 MiB free on `/dev/nflasha15` (unjournaled `ext2`).
 - Display Quality (`High`): sharper live view at the cost of higher battery draw.
 - No PAL/NTSC boot reminder: silencing `0x3ddb74` and `0x3debb4` removes the `"Running on PAL."` and `"Running on NTSC."` startup warnings, so you have to track which video standard is active yourself.
-- Uncompressed RAW size: uncompressed `.ARW` files run about 40–42 MB (vs ~20 MB compressed), which halves card capacity and slows UHS-I burst clearing. On stock ZV-1, `BKID_IMAGING_DATSZ_RAW_UNCOMPRESS` (`0x00050304`) is `0`, so the remaining-shots counter reads high (e.g. `8k+` instead of `~3k` on a 128 GB card) until you set `0x00050304` to `32 9a 00 00` (`39,474 KiB`).
+- Uncompressed RAW size and burst limits: uncompressed `.ARW` files run about 40–42 MB (vs ~20 MB compressed), which halves card capacity and slows UHS-I burst clearing. On stock ZV-1, `BKID_IMAGING_DATSZ_RAW_UNCOMPRESS` (`0x00050304`) is `0`, so the remaining-shots counter reads high (e.g. `8k+` instead of `~3k` on a 128 GB card) until you set `0x00050304` to `32 9a 00 00` (`39,474 KiB`). Tested on hardware with `Uncompressed`: `Single` and `Cont. Shooting: Lo` run without hanging. `Cont. Shooting: Mid` is left enabled for short bursts, but holding it until the RTOS ring buffer fills slows and can freeze live view (requiring a battery pull). `Cont. Shooting: Hi` deadlocks quickly and is greyed out two ways by `viewUnified2.so`; don't save `Hi` + `Uncompressed` to `MR` slots.
+- Why `Shoot. Timing Disp.` is excluded: it only draws overlays during blackout-free shooting (`MDT_7201_01_BLACKOUT_LESS_CONT_SHOOTING`), which is `0` on the ZV-1. On hardware, enabling it still showed normal blackout frames, so it was removed from the manifests.
 - Settings to reset before rollback: switch out-of-range unlocked settings (Creative Style, RAW File Type, Audio Signals, etc.) back to stock values before rolling back. See the checklist under [Rollback](#7-rollback).
 - Firmware updates: installing an official Sony firmware update overwrites `/usr/lib/` and removes these patches.
 
@@ -97,7 +101,7 @@ git clone --depth 1 https://github.com/ZAKE-Z/sony-zv1-ftp-unlock.git vendor/son
    .venv/bin/python scripts/extract_donors.py
    ```
    This checks internal camera model ID, firmware version, and every `.so` SHA-256 against `firmware_sources.json`, so it works even if Sony re-wraps the outer a7C installer.
-3. The repo already includes `manifests/unlock_forward.{json,tsv}` and `manifests/unlock_rollback.{json,tsv}` (5 files, 89 patch sites). Run this to regenerate and verify them against your own stock backups:
+3. The repo already includes `manifests/unlock_forward.{json,tsv}` and `manifests/unlock_rollback.{json,tsv}` (5 files, 96 patch sites). Run this to regenerate and verify them against your own stock backups:
    ```sh
    .venv/bin/python scripts/build_manifests.py
    ```
@@ -114,7 +118,7 @@ sh /mnt/apply_inplace.sh /mnt/dryrun /mnt/unlock_rollback.tsv
 rm -rf /mnt/dryrun
 ```
 
-Both passes should print `ALL PASS (5 file(s), 89 patch site(s))`.
+Both passes should print `ALL PASS (5 file(s), 96 patch site(s))`.
 
 ### 5. Apply to the camera
 
@@ -164,9 +168,10 @@ Both passes should print `ALL PASS (5 file(s), 89 patch site(s))`.
 - Silent NTSC/PAL startup: `NTSC/PAL Selector` should remain in Setup; switching to PAL and rebooting should boot without the `"Running on PAL."` warning.
 - Anti-Flicker Shoot (untested on hardware): Camera 2, Page `5/9` (`Shutter/SteadyShot`) should show `Anti-Flicker Shoot` (`Off` / `On`) below `SteadyShot`. Set `Shutter Type` to `Mechanical Shut.` in P/A/S/M still mode and test under flickering 50/60 Hz lighting.
 - Priority Set in AF-S / AF-C (untested on hardware): Camera 1, Page `6/12` should list 6 items ending with `Priority Set in AF-S` and `Priority Set in AF-C` (`AF` / `Release` / `Balanced Emphasis`).
-- Shutter AWB Lock & Exposure Step (untested on hardware): Camera 1, Page `10/12` should list 3 items: `Soft Skin Effect`, `Shutter AWB Lock`, and `Exposure Step` (`0.3 EV` / `0.5 EV`).
-- Save/Load Settings (untested on hardware): Setup, Page `6/6` should list 3 items: `Setting Reset`, `Copyright Info`, and `Save/Load Settings`.
-- RAW File Type (40–42 MB `.ARW` confirmed): Camera 1, Page `2/12` lists 4 items ending with `RAW File Type` (`Compressed` / `Uncompressed`). Setting Backup `0x00050304` to `32 9a 00 00` (`39,474 KiB`) fixes the remaining-shots estimate after a power-cycle.
+- Shutter AWB Lock, Exposure Step & AF Frame Move Amt (untested on hardware): Camera 1, Page `10/12` should list 4 items: `Soft Skin Effect`, `Shutter AWB Lock`, `Exposure Step` (`0.3 EV` / `0.5 EV`), and `AF Frame Move Amt` (`Standard` / `Large`).
+- Save/Load Settings & Write Serial Number (untested on hardware): Setup, Page `6/6` should list 4 items: `Setting Reset`, `Copyright Info`, `Save/Load Settings`, and `Write Serial Number` (`On` / `Off`).
+- Cont. Shoot. Length (confirmed with Compressed RAW): Camera 2, Page `5/9` should list 5 items ending with `Anti-Flicker Shoot` and `Cont. Shoot. Length` (`Always Display` / `Shoot Only Display` / `Not Displayed`). The bar shows on the left edge in Continuous Drive Mode once `0x5d8394` is patched.
+- RAW File Type (40–42 MB `.ARW` confirmed): Camera 1, Page `2/12` lists 4 items ending with `RAW File Type` (`Compressed` / `Uncompressed`). Setting Backup `0x00050304` to `32 9a 00 00` (`39,474 KiB`) fixes the remaining-shots estimate after a power-cycle. Verify `Cont. Shooting: Hi` is greyed out when `Uncompressed` is selected (`Mid` and `Lo` remain selectable), and `RAW File Type` is greyed out when `Cont. Shooting: Hi` is selected.
 
 ### 7. Rollback
 
@@ -179,8 +184,9 @@ Reset any unlocked setting that could leave an out-of-range or hidden value acti
 - [ ] **Audio signals** (Camera 2, Page `9/9`): set to `On` or `Off` (not `Off (shutter)` or `On (other than shutter)`).
 - [ ] **Display Quality** (Camera 2, Page `9/9`): set to `Standard` so it does not stay stuck on higher power draw.
 - [ ] **Anti-Flicker Shoot** (Camera 2, Page `5/9`): set to `Off`.
-- [ ] **Shutter AWB Lock** (Camera 1, Page `10/12`): set to `Off`.
-- [ ] **Exposure Step** (Camera 1, Page `10/12`): set to `0.3 EV`.
+- [ ] **Shutter AWB Lock / Exposure Step / AF Frame Move Amt** (Camera 1, Page `10/12`): set to `Off`, `0.3 EV`, and `Standard`.
+- [ ] **Cont. Shoot. Length** (Camera 2, Page `5/9`): set to `Not Displayed`.
+- [ ] **Write Serial Number** (Setup, Page `6/6`): set to `Off`.
 - [ ] **Priority Set in AF-S / AF-C** (Camera 1, Page `6/12`): set both back to stock defaults (`AF` for AF-S, `Balanced Emphasis` for AF-C).
 - [ ] **ISO AUTO Min. SS** (Camera 1, Page `7/12`): set to `Standard`.
 - [ ] **Spot Metering Link / AEL w/ shutter / Exposure Std. Adjust** (Camera 1, Page `8/12`): set to `OFF`, `Auto`, and `0` (all modes).
@@ -200,7 +206,7 @@ mount -t vfat /dev/mmca1 /mnt
 for f in viewUnified8.so libObj.so viewUnified4.so viewUnified2.so CautionConfig.so; do /bin/busybox chmod 0755 "/usr/lib/$f"; done && sh /mnt/apply_inplace.sh /usr/lib /mnt/unlock_rollback.tsv && for f in viewUnified8.so libObj.so viewUnified4.so viewUnified2.so CautionConfig.so; do /bin/busybox chmod 0555 "/usr/lib/$f"; done
 ```
 
-Confirm the script prints `ALL PASS (5 file(s), 89 patch site(s))`. Then delete the 5 donor libraries, check all 5 stock hashes, sync, and remount `/usr` read-only:
+Confirm the script prints `ALL PASS (5 file(s), 96 patch site(s))`. Then delete the 5 donor libraries, check all 5 stock hashes, sync, and remount `/usr` read-only:
 
 ```sh
 /bin/busybox rm /usr/lib/libInfraFtpClient.so /usr/lib/libInfraCertificate.so /usr/lib/libcurl.so.4 /usr/lib/libssh2.so.1 /usr/lib/libnss_dns.so.2
@@ -262,7 +268,7 @@ Confirm both SHA-256 outputs match before rebooting.
 | `/usr/lib/viewUnified8.so` | `16d442c1d5eb1e27b4621d10cacbe8115c8e49f348e11073c5c3a502614b4128` | `94d278be3a343fa825746cbfc2365ab62e658b17b7fb50bb6c2556460d53edf3` |
 | `/usr/lib/libObj.so` | `49fd771830f5efc27d79ebef965eeadf68dad6fcae4b22710ed7b4af1350068d` | `6f054bbb183667b462ad544aa16cd01436dbaf804b174f40d24c00cf87f86f11` |
 | `/usr/lib/viewUnified4.so` | `acec670d203e7d847514493becc727714af65477e61897d224d0d4c394eaa4fb` | `52486f978642050ca1d91ec31d622243afcd1b9d0c9ff929e878d29f4228d4be` |
-| `/usr/lib/viewUnified2.so` | `6df626f5ea17970ddd48aeca52eeb924d119b22b8ed491ee643c907b033a840e` | `36815d1ac649426a4e50aef49b14b4c0da6e44b019c2565189de35fda2bea4cd` |
+| `/usr/lib/viewUnified2.so` | `6df626f5ea17970ddd48aeca52eeb924d119b22b8ed491ee643c907b033a840e` | `a900d06bccdb05c682c7ac28cf81e18c3496ed85260391dcd38583e77b5dcc5d` |
 | `/usr/lib/CautionConfig.so` | `5b0152c3c936a26b2638023916bc739e2ec54804240296fe8f16af36d22cd11a` | `92a7151b1bda7043c0ffdf83b1a89aa2c71ff51d07525c13714c731e19bc50f2` |
 
 ## Files in this repo

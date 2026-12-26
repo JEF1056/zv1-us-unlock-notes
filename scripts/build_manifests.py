@@ -12,10 +12,12 @@ Includes:
   - Cam 2 Page 9/9: LCDQuality (viewUnified2.so, no WheelLock)
   - Cam 1 Page 2/12: RawFileType (viewUnified2.so, 3 -> 4 items)
   - Cam 1 Page 6/12: StillPrioritySetupAFS, StillPrioritySetupAFC (viewUnified2.so, 4 -> 6 items)
-  - Cam 1 Page 10/12: AwbLockShutter, CustomExposureStep (viewUnified2.so, 1 -> 3 items)
-  - Cam 2 Page 5/9: AntiFlickerShoot (viewUnified2.so, 3 -> 4 items)
-  - Setup Page 6/6: CopyrightInformation, SavingAndReadingCameraSetting (viewUnified2.so, 1 -> 3 items)
+  - Cam 1 Page 10/12: AwbLockShutter, CustomExposureStep, AFFrameMoveAmt (viewUnified2.so, 1 -> 4 items)
+  - Cam 2 Page 5/9: AntiFlickerShoot, ContShootRemain (viewUnified2.so, 3 -> 5 items)
+  - Cont. Shoot. Length HUD gate: MDT_0091_07_CONTINUOUS_SHOOTING_REMAINING_DISPLAY (viewUnified2.so 0x5d8394)
+  - Setup Page 6/6: CopyrightInformation, SavingAndReadingCameraSetting, WriteSerialNumber (viewUnified2.so, 1 -> 4 items)
   - NTSC/PAL startup warning silenced (viewUnified2.so, 2 sites / 6 B)
+  - Two-way Uncompressed RAW <-> Cont. Shooting: Hi greyout (viewUnified2.so, 3 sites / 160 B; Mid & Lo left enabled)
 """
 
 from __future__ import annotations
@@ -59,6 +61,13 @@ CREATIVE_STYLE_V2_PATCH = {
     "role": "ViewCreativeStyle (0x865f8a): movs r0, #3; nop for 13 Creative Styles",
 }
 
+CONT_SHOOT_REMAIN_V2_PATCH = {
+    "offset": "0x5d8394",
+    "old": "044b054a",
+    "new": "01207047",
+    "role": "MDT_0091_07_CONTINUOUS_SHOOTING_REMAINING_DISPLAY (0x5d8394): movs r0, #1; bx lr",
+}
+
 NTSC_PAL_NAG_V2_PATCHES = [
     {
         "offset": "0x3ddb74",
@@ -71,6 +80,31 @@ NTSC_PAL_NAG_V2_PATCHES = [
         "old": "f0b5",
         "new": "7047",
         "role": "ViewRootSelector (0x3debb4): bx lr to silence PAL/NTSC startup warning",
+    },
+]
+
+# Two-way greyout in dead code cave after 0x3ddb74 (bx lr; nop):
+#   - DriveMode::isValueGrayedOut(0x6add96): greys out Cont. Hi (r1==4) when RawFileType (0x70/0x2bb) == Uncompressed (1)
+#   - RawFileType::isGrayedOut(0x6ecaf2): greys out RAW File Type when DriveMode (0x0c/0x166)==1 & ContSpeed (0x0c/0x168)==2 (Hi)
+# Leaves Cont. Mid and Lo enabled. Cave must be written before hooks (and reverted after hooks on rollback).
+RAW_UNCOMP_GUARD_V2_PATCHES = [
+    {
+        "offset": "0x3ddb78",
+        "old": "82b0044600af90f88151002d59d107f108012e4801f8015da3f57eef07f1080101f8025d80462a48a3f576ef07f1080141f8085d394606462648a3f56eef0546fff7ceff022828d1b8f1000f39d1fb79012b0fd1002e34d1ba79012a31d1c5b93b68012b15d02368204640f69e01d3f8f0310de02bbbbb791bbb55b93b68012b07d02368204640f687610122d3f8f0319847012384f88131",
+        "new": "70b588b004460d4668460021a7f5c8eca3f5e6e9a9f5ccee21466a460023a7f5fce8002638b168462946acf5edf910b1acf5e6f906466846a7f5e8e8304608b070bd04290cd107b5702040f2bb21fff7d7ff012802d10120bde80e80bde8074090b583b0d0f2ddb807b50c2040f26611fff7c6ff012809d10c2040f26811fff7bfff022802d10120bde80e80bde8074080b582b00ef373bf",
+        "role": "Two-way Cont. Hi <-> Uncompressed RAW greyout helper/trampolines (cave 0x3ddb78, 152 B)",
+    },
+    {
+        "offset": "0x6add96",
+        "old": "90b583b0",
+        "new": "2ff510bf",
+        "role": "DriveMode::isValueGrayedOut (0x6add96): b.w 0x3ddbba (grey out Cont. Hi when Uncompressed RAW)",
+    },
+    {
+        "offset": "0x6ecaf2",
+        "old": "80b582b0",
+        "new": "f1f475b8",
+        "role": "RawFileType::isGrayedOut (0x6ecaf2): b.w 0x3ddbe0 (grey out RAW File Type when Cont. Hi)",
     },
 ]
 
@@ -112,6 +146,7 @@ V2_EXTRA_PAGES = [
             "Initialize",
             "CopyrightInformation",
             "SavingAndReadingCameraSetting",
+            "WriteSerialNumber",
         ],
     ),
     (
@@ -152,6 +187,7 @@ V2_EXTRA_PAGES = [
             "SoftSkin",
             "AwbLockShutter",
             "CustomExposureStep",
+            "AFFrameMoveAmt",
         ],
     ),
     (
@@ -165,6 +201,7 @@ V2_EXTRA_PAGES = [
             "CustomReleaseWOCard",
             "StillSteadyShot",
             "AntiFlickerShoot",
+            "ContShootRemain",
         ],
     ),
 ]
@@ -472,8 +509,8 @@ def main() -> None:
             for spec in V2_EXTRA_PAGES:
                 extra_patches.extend(build_page_patches(buf, sym_by_name, rel_by_vma, spec))
 
-            patches = ftp_patches + [CREATIVE_STYLE_V2_PATCH] + MINSS_PATCHES + extra_patches + NTSC_PAL_NAG_V2_PATCHES
-            variant_name = "ftp_icon_minss_creative_style_qol_ntsc_pal_nag_antiflicker_tier1_raw"
+            patches = ftp_patches + [CREATIVE_STYLE_V2_PATCH, CONT_SHOOT_REMAIN_V2_PATCH] + MINSS_PATCHES + extra_patches + NTSC_PAL_NAG_V2_PATCHES + RAW_UNCOMP_GUARD_V2_PATCHES
+            variant_name = "ftp_icon_minss_creative_style_qol_ntsc_pal_nag_antiflicker_tier1_raw_extra4_rawguard"
         elif filename == "CautionConfig.so":
             v = by_key[(filename, stock_sha)]
             ftp_patches = [
@@ -556,7 +593,7 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     common = {
         "firmware": catalog["firmware"],
-        "scope": "US Sony ZV-1 (2.01): Superior Auto + Min. SS + FTP + 5 GHz (UC2) + 13 Creative Styles + Audio Signals + Spot Metering Link/AEL w/ shutter/Exp Std Adjust + LCD Quality + Copyright Info + Save/Load Settings + Anti-Flicker Shoot + Priority Set AF-S/AF-C + Shutter AWB Lock + Exposure Step + RAW File Type + NTSC/PAL startup warning silenced",
+        "scope": "US Sony ZV-1 (2.01): Superior Auto + Min. SS + FTP + 5 GHz (UC2) + 13 Creative Styles + Audio Signals + Spot Metering Link/AEL w/ shutter/Exp Std Adjust + LCD Quality + Copyright Info + Save/Load Settings + Anti-Flicker Shoot + Priority Set AF-S/AF-C + Shutter AWB Lock + Exposure Step + RAW File Type (2-way Cont. Hi greyout; Mid/Lo enabled) + Write Serial Number + Cont. Shoot. Length + AF Frame Move Amt + NTSC/PAL startup warning silenced",
         "rollback_note": "Switch Creative Style back to Standard before running rollback.",
         "donors": donors,
     }
