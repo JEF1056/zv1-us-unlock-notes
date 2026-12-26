@@ -1,6 +1,6 @@
 {
   "firmware": "29114_04.2021031701",
-  "scope": "US Sony ZV-1 (2.01): Superior Auto + Min. SS + FTP + 5 GHz (UC2) + 13 Creative Styles + Audio Signals + Spot Metering Link/AEL w/ shutter/Exp Std Adjust + LCD Quality + Copyright Info + NTSC/PAL startup warning silenced",
+  "scope": "US Sony ZV-1 (2.01): Superior Auto + Min. SS + FTP + 5 GHz (UC2) + 13 Creative Styles + Audio Signals + Spot Metering Link/AEL w/ shutter/Exp Std Adjust + LCD Quality + Copyright Info + Save/Load Settings + Anti-Flicker Shoot + Priority Set AF-S/AF-C + Shutter AWB Lock + Exposure Step + RAW File Type + NTSC/PAL startup warning silenced",
   "rollback_note": "Switch Creative Style back to Standard before running rollback.",
   "donors": [
     {
@@ -58,6 +58,12 @@
       "id": "0x01070316",
       "expected": "54",
       "role": "Read-only menu selector check (do not modify)"
+    },
+    {
+      "id": "0x00050304",
+      "old": "32 9a 00 00",
+      "new": "00 00 00 00",
+      "role": "Restore stock BKID_IMAGING_DATSZ_RAW_UNCOMPRESS (0)"
     }
   ],
   "files": [
@@ -229,8 +235,8 @@
     {
       "file": "viewUnified2.so",
       "target": "/usr/lib/viewUnified2.so",
-      "variant": "rollback_ftp_icon_minss_creative_style_qol_ntsc_pal_nag",
-      "pre_sha256": "199bb29abae62d7e8ac2827c2666b17bb5eafd7bc48184e5a355e55f3b62fecc",
+      "variant": "rollback_ftp_icon_minss_creative_style_qol_ntsc_pal_nag_antiflicker_tier1_raw",
+      "pre_sha256": "36815d1ac649426a4e50aef49b14b4c0da6e44b019c2565189de35fda2bea4cd",
       "post_sha256": "6df626f5ea17970ddd48aeca52eeb924d119b22b8ed491ee643c907b033a840e",
       "patches": [
         {
@@ -246,10 +252,148 @@
           "role": "rollback: ViewRootRemote/PowerSw (0x3ddb74): bx lr; nop to silence PAL/NTSC startup warning"
         },
         {
-          "offset": "0x2f3204",
-          "old": "02",
+          "offset": "0x2f2b94",
+          "old": "04",
+          "new": "03",
+          "role": "rollback: Cam 2 Page 5/9: ctor count 3 -> 4 (write last)"
+        },
+        {
+          "offset": "0x2f3054",
+          "old": "98a8",
+          "new": "18db",
+          "role": "rollback: Cam 2 Page 5/9: lit ptr -> 0xb8d43c"
+        },
+        {
+          "offset": "0x179575",
+          "old": "1905",
+          "new": "bc03",
+          "role": "rollback: Cam 2 Page 5/9: reloc slot (0xb8d43c)"
+        },
+        {
+          "offset": "0x1719f5",
+          "old": "b001",
+          "new": "aa05",
+          "role": "rollback: Cam 2 Page 5/9: reloc slot (0xb8d43c)"
+        },
+        {
+          "offset": "0x171895",
+          "old": "6201",
+          "new": "f705",
+          "role": "rollback: Cam 2 Page 5/9: reloc slot (0xb8d43c)"
+        },
+        {
+          "offset": "0x2f2a98",
+          "old": "03",
           "new": "01",
-          "role": "rollback: Setup Page 6/6: ctor count 1 -> 2 (write last)"
+          "role": "rollback: Cam 1 Page 10/12: ctor count 1 -> 3 (write last)"
+        },
+        {
+          "offset": "0x2f3000",
+          "old": "e47d",
+          "new": "a086",
+          "role": "rollback: Cam 1 Page 10/12: lit ptr -> 0xb8a88c"
+        },
+        {
+          "offset": "0x16bdbd",
+          "old": "7e02",
+          "new": "2303",
+          "role": "rollback: Cam 1 Page 10/12: reloc slot (0xb8a88c)"
+        },
+        {
+          "offset": "0x16bc05",
+          "old": "f404",
+          "new": "cf02",
+          "role": "rollback: Cam 1 Page 10/12: reloc slot (0xb8a88c)"
+        },
+        {
+          "offset": "0x16ba4d",
+          "old": "dc06",
+          "new": "5505",
+          "role": "rollback: Cam 1 Page 10/12: reloc slot (0xb8a88c)"
+        },
+        {
+          "offset": "0x2f2a08",
+          "old": "06",
+          "new": "04",
+          "role": "rollback: Cam 1 Page 6/12: ctor count 4 -> 6 (write last)"
+        },
+        {
+          "offset": "0x2f2fd0",
+          "old": "5c7e",
+          "new": "80c2",
+          "role": "rollback: Cam 1 Page 6/12: lit ptr -> 0xb8a874"
+        },
+        {
+          "offset": "0x16b895",
+          "old": "9905",
+          "new": "8003",
+          "role": "rollback: Cam 1 Page 6/12: reloc slot (0xb8a874)"
+        },
+        {
+          "offset": "0x16b6f5",
+          "old": "3202",
+          "new": "d306",
+          "role": "rollback: Cam 1 Page 6/12: reloc slot (0xb8a874)"
+        },
+        {
+          "offset": "0x16b605",
+          "old": "1903",
+          "new": "5d01",
+          "role": "rollback: Cam 1 Page 6/12: reloc slot (0xb8a874)"
+        },
+        {
+          "offset": "0x16b465",
+          "old": "8401",
+          "new": "c802",
+          "role": "rollback: Cam 1 Page 6/12: reloc slot (0xb8a874)"
+        },
+        {
+          "offset": "0x16b2ad",
+          "old": "bd05",
+          "new": "1303",
+          "role": "rollback: Cam 1 Page 6/12: reloc slot (0xb8a874)"
+        },
+        {
+          "offset": "0x16b295",
+          "old": "a404",
+          "new": "e905",
+          "role": "rollback: Cam 1 Page 6/12: reloc slot (0xb8a874)"
+        },
+        {
+          "offset": "0x2f2978",
+          "old": "04",
+          "new": "03",
+          "role": "rollback: Cam 1 Page 2/12: ctor count 3 -> 4 (write last)"
+        },
+        {
+          "offset": "0x2f2fa0",
+          "old": "38ac",
+          "new": "9cd7",
+          "role": "rollback: Cam 1 Page 2/12: lit ptr -> 0xb8d5c0"
+        },
+        {
+          "offset": "0x1722a5",
+          "old": "6e01",
+          "new": "e602",
+          "role": "rollback: Cam 1 Page 2/12: reloc slot (0xb8d5c0)"
+        },
+        {
+          "offset": "0x1720e5",
+          "old": "5a",
+          "new": "a1",
+          "role": "rollback: Cam 1 Page 2/12: reloc slot (0xb8d5c0)"
+        },
+        {
+          "offset": "0x17137d",
+          "old": "1c06",
+          "new": "7502",
+          "role": "rollback: Cam 1 Page 2/12: reloc slot (0xb8d5c0)"
+        },
+        {
+          "offset": "0x2f3204",
+          "old": "03",
+          "new": "01",
+          "role": "rollback: Setup Page 6/6: ctor count 1 -> 3 (write last)"
         },
         {
           "offset": "0x2f3d14",
@@ -261,6 +405,12 @@
           "offset": "0x17547d",
           "old": "9900",
           "new": "da05",
+          "role": "rollback: Setup Page 6/6: reloc slot (0xb8dc1c)"
+        },
+        {
+          "offset": "0x175125",
+          "old": "fd05",
+          "new": "1c01",
           "role": "rollback: Setup Page 6/6: reloc slot (0xb8dc1c)"
         },
         {

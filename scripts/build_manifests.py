@@ -10,7 +10,11 @@ Includes:
   - Setup Audio Signals: OffShutter / OnlyShutter (CautionConfig.so 0xcb06ec)
   - Cam 1 Page 8/12: SpotMeteringLink, AelWShutter, ExposureStandard (viewUnified2.so)
   - Cam 2 Page 9/9: LCDQuality (viewUnified2.so, no WheelLock)
-  - Setup Page 6/6: CopyrightInformation (viewUnified2.so)
+  - Cam 1 Page 2/12: RawFileType (viewUnified2.so, 3 -> 4 items)
+  - Cam 1 Page 6/12: StillPrioritySetupAFS, StillPrioritySetupAFC (viewUnified2.so, 4 -> 6 items)
+  - Cam 1 Page 10/12: AwbLockShutter, CustomExposureStep (viewUnified2.so, 1 -> 3 items)
+  - Cam 2 Page 5/9: AntiFlickerShoot (viewUnified2.so, 3 -> 4 items)
+  - Setup Page 6/6: CopyrightInformation, SavingAndReadingCameraSetting (viewUnified2.so, 1 -> 3 items)
   - NTSC/PAL startup warning silenced (viewUnified2.so, 2 sites / 6 B)
 """
 
@@ -107,6 +111,60 @@ V2_EXTRA_PAGES = [
         [
             "Initialize",
             "CopyrightInformation",
+            "SavingAndReadingCameraSetting",
+        ],
+    ),
+    (
+        "Cam 1 Page 2/12",
+        0x2F2978,
+        0x2F2FA0,
+        3,
+        0x00B8D5C0,
+        [
+            "StillLongExposureNRforDM",
+            "StillHighISONR",
+            "StillColorSpace",
+            "RawFileType",
+        ],
+    ),
+    (
+        "Cam 1 Page 6/12",
+        0x2F2A08,
+        0x2F2FD0,
+        4,
+        0x00B8A874,
+        [
+            "DispContAFArea",
+            "PhaseDetectionAFArea",
+            "AFAreaCycle",
+            "SetFocus",
+            "StillPrioritySetupAFS",
+            "StillPrioritySetupAFC",
+        ],
+    ),
+    (
+        "Cam 1 Page 10/12",
+        0x2F2A98,
+        0x2F3000,
+        1,
+        0x00B8A88C,
+        [
+            "SoftSkin",
+            "AwbLockShutter",
+            "CustomExposureStep",
+        ],
+    ),
+    (
+        "Cam 2 Page 5/9",
+        0x2F2B94,
+        0x2F3054,
+        3,
+        0x00B8D43C,
+        [
+            "CustomStillShutterType",
+            "CustomReleaseWOCard",
+            "StillSteadyShot",
+            "AntiFlickerShoot",
         ],
     ),
 ]
@@ -156,6 +214,12 @@ BACKUP_ATTRIBUTES_FORWARD = [
         "expected": "54",
         "role": "Read-only menu selector check (do not modify)",
     },
+    {
+        "id": "0x00050304",
+        "old": "00 00 00 00",
+        "new": "32 9a 00 00",
+        "role": "BKID_IMAGING_DATSZ_RAW_UNCOMPRESS: 0 -> 39474 KiB (2x compressed RAW 0x00050088=19737 KiB)",
+    },
 ]
 
 BACKUP_ATTRIBUTES_ROLLBACK = [
@@ -181,6 +245,12 @@ BACKUP_ATTRIBUTES_ROLLBACK = [
         "id": "0x01070316",
         "expected": "54",
         "role": "Read-only menu selector check (do not modify)",
+    },
+    {
+        "id": "0x00050304",
+        "old": "32 9a 00 00",
+        "new": "00 00 00 00",
+        "role": "Restore stock BKID_IMAGING_DATSZ_RAW_UNCOMPRESS (0)",
     },
 ]
 
@@ -403,7 +473,7 @@ def main() -> None:
                 extra_patches.extend(build_page_patches(buf, sym_by_name, rel_by_vma, spec))
 
             patches = ftp_patches + [CREATIVE_STYLE_V2_PATCH] + MINSS_PATCHES + extra_patches + NTSC_PAL_NAG_V2_PATCHES
-            variant_name = "ftp_icon_minss_creative_style_qol_ntsc_pal_nag"
+            variant_name = "ftp_icon_minss_creative_style_qol_ntsc_pal_nag_antiflicker_tier1_raw"
         elif filename == "CautionConfig.so":
             v = by_key[(filename, stock_sha)]
             ftp_patches = [
@@ -486,7 +556,7 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     common = {
         "firmware": catalog["firmware"],
-        "scope": "US Sony ZV-1 (2.01): Superior Auto + Min. SS + FTP + 5 GHz (UC2) + 13 Creative Styles + Audio Signals + Spot Metering Link/AEL w/ shutter/Exp Std Adjust + LCD Quality + Copyright Info + NTSC/PAL startup warning silenced",
+        "scope": "US Sony ZV-1 (2.01): Superior Auto + Min. SS + FTP + 5 GHz (UC2) + 13 Creative Styles + Audio Signals + Spot Metering Link/AEL w/ shutter/Exp Std Adjust + LCD Quality + Copyright Info + Save/Load Settings + Anti-Flicker Shoot + Priority Set AF-S/AF-C + Shutter AWB Lock + Exposure Step + RAW File Type + NTSC/PAL startup warning silenced",
         "rollback_note": "Switch Creative Style back to Standard before running rollback.",
         "donors": donors,
     }

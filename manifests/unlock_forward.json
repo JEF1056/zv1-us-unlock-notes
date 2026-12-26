@@ -1,6 +1,6 @@
 {
   "firmware": "29114_04.2021031701",
-  "scope": "US Sony ZV-1 (2.01): Superior Auto + Min. SS + FTP + 5 GHz (UC2) + 13 Creative Styles + Audio Signals + Spot Metering Link/AEL w/ shutter/Exp Std Adjust + LCD Quality + Copyright Info + NTSC/PAL startup warning silenced",
+  "scope": "US Sony ZV-1 (2.01): Superior Auto + Min. SS + FTP + 5 GHz (UC2) + 13 Creative Styles + Audio Signals + Spot Metering Link/AEL w/ shutter/Exp Std Adjust + LCD Quality + Copyright Info + Save/Load Settings + Anti-Flicker Shoot + Priority Set AF-S/AF-C + Shutter AWB Lock + Exposure Step + RAW File Type + NTSC/PAL startup warning silenced",
   "rollback_note": "Switch Creative Style back to Standard before running rollback.",
   "donors": [
     {
@@ -58,6 +58,12 @@
       "id": "0x01070316",
       "expected": "54",
       "role": "Read-only menu selector check (do not modify)"
+    },
+    {
+      "id": "0x00050304",
+      "old": "00 00 00 00",
+      "new": "32 9a 00 00",
+      "role": "BKID_IMAGING_DATSZ_RAW_UNCOMPRESS: 0 -> 39474 KiB (2x compressed RAW 0x00050088=19737 KiB)"
     }
   ],
   "files": [
@@ -151,9 +157,9 @@
     {
       "file": "viewUnified2.so",
       "target": "/usr/lib/viewUnified2.so",
-      "variant": "ftp_icon_minss_creative_style_qol_ntsc_pal_nag",
+      "variant": "ftp_icon_minss_creative_style_qol_ntsc_pal_nag_antiflicker_tier1_raw",
       "pre_sha256": "6df626f5ea17970ddd48aeca52eeb924d119b22b8ed491ee643c907b033a840e",
-      "post_sha256": "199bb29abae62d7e8ac2827c2666b17bb5eafd7bc48184e5a355e55f3b62fecc",
+      "post_sha256": "36815d1ac649426a4e50aef49b14b4c0da6e44b019c2565189de35fda2bea4cd",
       "patches": [
         {
           "offset": "0x791a84",
@@ -300,6 +306,12 @@
           "role": "Setup Page 6/6: reloc slot (0xb8dc1c)"
         },
         {
+          "offset": "0x175125",
+          "old": "1c01",
+          "new": "fd05",
+          "role": "Setup Page 6/6: reloc slot (0xb8dc1c)"
+        },
+        {
           "offset": "0x17547d",
           "old": "da05",
           "new": "9900",
@@ -314,8 +326,146 @@
         {
           "offset": "0x2f3204",
           "old": "01",
-          "new": "02",
-          "role": "Setup Page 6/6: ctor count 1 -> 2 (write last)"
+          "new": "03",
+          "role": "Setup Page 6/6: ctor count 1 -> 3 (write last)"
+        },
+        {
+          "offset": "0x17137d",
+          "old": "7502",
+          "new": "1c06",
+          "role": "Cam 1 Page 2/12: reloc slot (0xb8d5c0)"
+        },
+        {
+          "offset": "0x1720e5",
+          "old": "a1",
+          "new": "5a",
+          "role": "Cam 1 Page 2/12: reloc slot (0xb8d5c0)"
+        },
+        {
+          "offset": "0x1722a5",
+          "old": "e602",
+          "new": "6e01",
+          "role": "Cam 1 Page 2/12: reloc slot (0xb8d5c0)"
+        },
+        {
+          "offset": "0x2f2fa0",
+          "old": "9cd7",
+          "new": "38ac",
+          "role": "Cam 1 Page 2/12: lit ptr -> 0xb8d5c0"
+        },
+        {
+          "offset": "0x2f2978",
+          "old": "03",
+          "new": "04",
+          "role": "Cam 1 Page 2/12: ctor count 3 -> 4 (write last)"
+        },
+        {
+          "offset": "0x16b295",
+          "old": "e905",
+          "new": "a404",
+          "role": "Cam 1 Page 6/12: reloc slot (0xb8a874)"
+        },
+        {
+          "offset": "0x16b2ad",
+          "old": "1303",
+          "new": "bd05",
+          "role": "Cam 1 Page 6/12: reloc slot (0xb8a874)"
+        },
+        {
+          "offset": "0x16b465",
+          "old": "c802",
+          "new": "8401",
+          "role": "Cam 1 Page 6/12: reloc slot (0xb8a874)"
+        },
+        {
+          "offset": "0x16b605",
+          "old": "5d01",
+          "new": "1903",
+          "role": "Cam 1 Page 6/12: reloc slot (0xb8a874)"
+        },
+        {
+          "offset": "0x16b6f5",
+          "old": "d306",
+          "new": "3202",
+          "role": "Cam 1 Page 6/12: reloc slot (0xb8a874)"
+        },
+        {
+          "offset": "0x16b895",
+          "old": "8003",
+          "new": "9905",
+          "role": "Cam 1 Page 6/12: reloc slot (0xb8a874)"
+        },
+        {
+          "offset": "0x2f2fd0",
+          "old": "80c2",
+          "new": "5c7e",
+          "role": "Cam 1 Page 6/12: lit ptr -> 0xb8a874"
+        },
+        {
+          "offset": "0x2f2a08",
+          "old": "04",
+          "new": "06",
+          "role": "Cam 1 Page 6/12: ctor count 4 -> 6 (write last)"
+        },
+        {
+          "offset": "0x16ba4d",
+          "old": "5505",
+          "new": "dc06",
+          "role": "Cam 1 Page 10/12: reloc slot (0xb8a88c)"
+        },
+        {
+          "offset": "0x16bc05",
+          "old": "cf02",
+          "new": "f404",
+          "role": "Cam 1 Page 10/12: reloc slot (0xb8a88c)"
+        },
+        {
+          "offset": "0x16bdbd",
+          "old": "2303",
+          "new": "7e02",
+          "role": "Cam 1 Page 10/12: reloc slot (0xb8a88c)"
+        },
+        {
+          "offset": "0x2f3000",
+          "old": "a086",
+          "new": "e47d",
+          "role": "Cam 1 Page 10/12: lit ptr -> 0xb8a88c"
+        },
+        {
+          "offset": "0x2f2a98",
+          "old": "01",
+          "new": "03",
+          "role": "Cam 1 Page 10/12: ctor count 1 -> 3 (write last)"
+        },
+        {
+          "offset": "0x171895",
+          "old": "f705",
+          "new": "6201",
+          "role": "Cam 2 Page 5/9: reloc slot (0xb8d43c)"
+        },
+        {
+          "offset": "0x1719f5",
+          "old": "aa05",
+          "new": "b001",
+          "role": "Cam 2 Page 5/9: reloc slot (0xb8d43c)"
+        },
+        {
+          "offset": "0x179575",
+          "old": "bc03",
+          "new": "1905",
+          "role": "Cam 2 Page 5/9: reloc slot (0xb8d43c)"
+        },
+        {
+          "offset": "0x2f3054",
+          "old": "18db",
+          "new": "98a8",
+          "role": "Cam 2 Page 5/9: lit ptr -> 0xb8d43c"
+        },
+        {
+          "offset": "0x2f2b94",
+          "old": "03",
+          "new": "04",
+          "role": "Cam 2 Page 5/9: ctor count 3 -> 4 (write last)"
         },
         {
           "offset": "0x3ddb74",
