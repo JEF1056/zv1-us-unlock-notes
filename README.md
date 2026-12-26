@@ -12,7 +12,7 @@ These changes are unofficial and void Sony's warranty. The 5 GHz Wi-Fi Backup va
 
 ## What this unlocks
 
-Items 1–10 and 17 were tested on a US ZV-1 running 2.01. Items 11–16 and 18 are in the current manifests and still need full on-camera testing (for item 15, uncompressed `.ARW` size at 40–42 MB and the `Lo`/`Mid`/`Hi` burst limits have been tested on hardware):
+All items were tested on a US ZV-1 running 2.01.:
 
 1. Superior Auto coexistence (`viewUnified8.so`, 1 site, 4 B): brings back the two-way Intelligent Auto (green) / Superior Auto (gold `iAuto+`) popup.
 2. ISO AUTO Min. SS (`viewUnified2.so`, 8 sites, 13 B): adds Min. SS (26 values up to `1/32000`) to Exposure page `7/12`.
